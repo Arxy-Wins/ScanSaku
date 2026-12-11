@@ -1,0 +1,46 @@
+package id.pribadi.scansaku.data
+
+import android.content.Context
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.os.LocaleListCompat
+
+enum class Appearance(val nightMode: Int) {
+    SYSTEM(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM),
+    LIGHT(AppCompatDelegate.MODE_NIGHT_NO),
+    DARK(AppCompatDelegate.MODE_NIGHT_YES),
+}
+
+enum class Language(val tag: String) {
+    INDONESIAN("id"),
+    ENGLISH("en"),
+}
+
+/** The choices made on the settings tab. AppCompat itself remembers the language. */
+class Settings(context: Context) {
+    private val preferences = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
+
+    var appearance: Appearance
+        get() = Appearance.entries.find { it.name == preferences.getString(APPEARANCE, null) } ?: Appearance.SYSTEM
+        set(value) {
+            preferences.edit().putString(APPEARANCE, value.name).apply()
+            AppCompatDelegate.setDefaultNightMode(value.nightMode)
+        }
+
+    var language: Language
+        get() {
+            val chosen = AppCompatDelegate.getApplicationLocales()[0]?.language
+            return if (chosen == Language.ENGLISH.tag) Language.ENGLISH else Language.INDONESIAN
+        }
+        set(value) {
+            AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(value.tag))
+        }
+
+    /** Indonesian until the user picks otherwise, whatever language the phone is in. */
+    fun useDefaultLanguage() {
+        if (AppCompatDelegate.getApplicationLocales().isEmpty) language = Language.INDONESIAN
+    }
+
+    private companion object {
+        const val APPEARANCE = "appearance"
+    }
+}

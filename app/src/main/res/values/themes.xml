@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.ScanSaku" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:windowBackground">@color/window_background</item>
+        <!-- The app has its own dark colors. Without this, some phones (MIUI) invert them
+             again in dialogs and sheets, turning dark button text white. -->
+        <item name="android:forceDarkAllowed">false</item>
+    </style>
+</resources>

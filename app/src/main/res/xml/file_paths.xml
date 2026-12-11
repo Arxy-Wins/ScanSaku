@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only temporary export copies can be shared. Never expose documents or the draft here. -->
+<paths>
+    <cache-path
+        name="share"
+        path="share/" />
+</paths>

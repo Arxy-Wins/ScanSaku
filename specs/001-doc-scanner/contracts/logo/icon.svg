@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="108" height="108" viewBox="18 18 72 72" role="img" aria-label="ScanSaku"><rect x="18" y="18" width="72" height="72" fill="#2563EB"/><g transform="translate(11.5 0) skewX(-12)">
+<rect x="31" y="30" width="46" height="5" fill="#FFFFFF"/><rect x="31" y="73" width="46" height="5" fill="#FFFFFF"/>
+<defs><linearGradient id="fade5" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.08"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0.75"/></linearGradient></defs><rect x="52" y="55" width="25" height="14.5" fill="url(#fade5)"/><text x="33" y="69.5" font-family="'Archivo Black',sans-serif" font-size="43" textLength="29" lengthAdjust="spacingAndGlyphs" fill="#FFFFFF">S</text>
+</g></svg>

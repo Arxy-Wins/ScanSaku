@@ -1,0 +1,252 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">ScanSaku</string>
+    <string name="home_empty">Belum ada dokumen</string>
+    <string name="screen_files">File</string>
+    <string name="screen_corners">Periksa foto</string>
+    <string name="screen_edit">Edit</string>
+
+    <string name="scan">Scan</string>
+    <string name="close">Tutup</string>
+    <string name="cancel">Batal</string>
+    <string name="discard">Buang</string>
+
+    <string name="take_photo">Ambil foto</string>
+    <string name="mode_single">Satu foto</string>
+    <string name="mode_multi">Banyak foto</string>
+    <string name="done_count">Selesai (%1$d)</string>
+    <string name="flash_off">Mati</string>
+    <string name="flash_auto">Otomatis</string>
+    <string name="flash_torch">Nyala terus</string>
+    <string name="camera_denied">Kamera belum diizinkan</string>
+    <string name="open_settings">Buka pengaturan</string>
+    <string name="discard_photos_title">Buang %1$d foto?</string>
+    <string name="discard_photos_text">Foto belum disimpan menjadi dokumen. Kalau keluar sekarang, fotonya hilang.</string>
+    <string name="resume_title">Lanjutkan scan?</string>
+    <string name="resume_text">Ada %1$d foto yang belum disimpan.</string>
+    <string name="resume">Lanjutkan</string>
+
+    <string name="corners_title_count">Periksa foto %1$d dari %2$d</string>
+    <string name="retake">Ulangi foto</string>
+    <string name="retake_this">Ulangi foto ini</string>
+    <string name="continue_to_edit">Lanjut ke edit</string>
+
+    <string name="error_capture">Gagal mengambil foto. Coba lagi.</string>
+    <string name="error_save">Gagal menyimpan. Ruang penyimpanan tidak cukup.</string>
+
+    <string name="recent">Terbaru</string>
+    <string name="scan_first">Scan dokumen pertama</string>
+    <plurals name="page_count">
+        <item quantity="other">%1$d halaman</item>
+    </plurals>
+    <string name="back">Kembali</string>
+    <string name="done">Selesai</string>
+    <string name="page_of">Halaman %1$d dari %2$d</string>
+    <string name="page_number">Halaman %1$d</string>
+    <string name="edit_all">Edit semua</string>
+    <string name="share_all">Bagikan semua</string>
+
+    <string name="filter">Filter</string>
+    <string name="filter_original">Asli</string>
+    <string name="filter_bright">Cerah</string>
+    <string name="filter_gray">Abu-abu</string>
+    <string name="filter_black_white">Hitam-Putih</string>
+    <string name="use">Pakai</string>
+    <string name="apply_this_photo">Terapkan ke foto ini</string>
+    <string name="apply_all_photos">Terapkan ke semua foto (%1$d)</string>
+    <string name="apply_all_pages">Terapkan ke semua halaman</string>
+
+    <string name="share_as">Bagikan sebagai</string>
+    <string name="format_pdf" translatable="false">PDF</string>
+    <string name="format_word" translatable="false">Word</string>
+    <string name="format_jpg" translatable="false">JPG</string>
+    <string name="format_png" translatable="false">PNG</string>
+    <string name="file_size">Ukuran file</string>
+    <string name="size_small">Kecil</string>
+    <string name="size_medium">Sedang</string>
+    <string name="size_original">Asli</string>
+    <string name="share_info_pages">%1$s · %2$d halaman</string>
+    <string name="share_info_images">%1$s · %2$d gambar</string>
+    <string name="image_count">%1$d gambar %2$s</string>
+    <string name="send_to">Kirim ke</string>
+    <string name="more">Lainnya</string>
+    <string name="save_to_download">Simpan ke Download</string>
+    <string name="making_file">Membuat %1$s…</string>
+    <string name="page_progress">Halaman %1$d dari %2$d</string>
+    <string name="saved_to_download">%1$s · %2$s tersimpan di Download</string>
+    <string name="error_export">Gagal membuat file. Coba lagi.</string>
+
+    <string name="tab_home">Beranda</string>
+    <string name="tab_settings">Pengaturan</string>
+
+    <string name="options">Pilihan untuk %1$s</string>
+    <string name="rename">Ganti nama</string>
+    <string name="document_name">Nama dokumen</string>
+    <string name="save">Simpan</string>
+    <string name="delete">Hapus</string>
+    <string name="delete_document">Hapus dokumen</string>
+    <string name="delete_name_title">Hapus %1$s?</string>
+    <string name="delete_this_document_title">Hapus dokumen ini?</string>
+    <plurals name="delete_document_text">
+        <item quantity="other">Dokumen dan %1$d halamannya hilang dan tidak bisa dikembalikan.</item>
+    </plurals>
+    <plurals name="delete_pages_title">
+        <item quantity="other">Hapus %1$d halaman?</item>
+    </plurals>
+    <string name="delete_pages_text">Halaman yang dipilih hilang dari %1$s dan tidak bisa dikembalikan.</string>
+    <string name="selected_count">%1$d dipilih</string>
+    <string name="select_all">Pilih semua</string>
+    <string name="select_hint">Ketuk untuk memilih, tahan untuk memindahkan</string>
+    <string name="share">Bagikan</string>
+    <string name="add_page">+ Tambah halaman</string>
+    <string name="move_earlier">Pindah ke depan</string>
+    <string name="move_later">Pindah ke belakang</string>
+
+    <string name="import_file">Impor file</string>
+    <string name="import_file_only">Impor file saja</string>
+    <string name="import_camera">Kamera</string>
+    <string name="import_camera_text">Foto dokumen sekarang</string>
+    <string name="import_gallery">Galeri</string>
+    <string name="import_gallery_text">Pilih foto yang sudah ada</string>
+    <string name="import_storage">Penyimpanan</string>
+    <string name="import_storage_text">Gambar atau PDF di HP</string>
+    <string name="importing">Mengimpor halaman %1$d…</string>
+    <string name="error_image">Gambar ini tidak bisa dibuka. Mungkin rusak.</string>
+    <string name="error_image_too_large">Gambar ini terlalu besar (lebih dari 100 megapiksel).</string>
+    <string name="error_pdf">PDF ini tidak bisa dibuka. Mungkin rusak atau berpassword.</string>
+    <string name="error_pdf_too_long">PDF ini lebih dari 100 halaman.</string>
+    <string name="error_import">Gagal mengimpor. Periksa ruang penyimpanan, lalu coba lagi.</string>
+
+    <string name="home_empty_text">Foto kertasmu, tepinya dideteksi otomatis. Semua tersimpan hanya di HP ini.</string>
+    <string name="camera_denied_text">Izinkan kamera untuk memfoto dokumen. Foto tidak dikirim ke mana pun.</string>
+    <string name="corners_hint">Tarik titik biru kalau kotaknya meleset</string>
+    <string name="swipe_hint">Geser untuk melihat foto lain</string>
+
+    <string name="rotate_title">Putar dan balik</string>
+    <string name="tool_rotate">Putar/Balik</string>
+    <string name="rotate_left">Putar kiri</string>
+    <string name="rotate_right">Putar kanan</string>
+    <string name="flip_horizontal">Balik kiri-kanan</string>
+    <string name="flip_vertical">Balik atas-bawah</string>
+    <string name="tool_corners">Sudut</string>
+    <string name="corners_tool_title">Atur sudut</string>
+    <string name="drag_blue">Tarik titik biru</string>
+    <string name="detect_again">Deteksi otomatis lagi</string>
+    <string name="tool_eraser">Penghapus</string>
+    <string name="eraser_hint">Usap bagian yang mau ditutup</string>
+    <string name="brush_size">Ukuran kuas</string>
+    <string name="undo">Urungkan</string>
+    <string name="tool_signature">Tanda tangan</string>
+    <string name="sign_draw">Gambar dengan jari</string>
+    <string name="next">Lanjut</string>
+    <string name="redo">Ulangi</string>
+    <string name="place_title">Letakkan</string>
+    <string name="place_hint">Ketuk untuk memilih, seret untuk memindah</string>
+    <string name="signature_size">Ukuran tanda tangan</string>
+    <string name="ink_color">Warna</string>
+    <string name="color_black">Hitam</string>
+    <string name="color_blue">Biru</string>
+    <string name="color_red">Merah</string>
+    <string name="line_thickness">Tebal garis</string>
+    <string name="size_label">Ukuran</string>
+    <string name="remove_signature">Hapus tanda tangan</string>
+    <string name="hold_before">Tahan untuk lihat sebelumnya</string>
+    <string name="release_back">Lepas untuk kembali</string>
+    <string name="before">Sebelum</string>
+    <string name="discard_changes_title">Buang perubahan?</string>
+    <string name="discard_changes_text">Perubahan belum diterapkan dan akan hilang.</string>
+    <string name="keep_editing">Lanjut edit</string>
+    <string name="delete_page">Hapus halaman</string>
+    <string name="delete_page_title">Hapus halaman %1$d?</string>
+    <string name="delete_page_text">Halaman ini hilang dari %1$s dan tidak bisa dikembalikan.</string>
+    <string name="delete_last_page_text">Ini halaman terakhir. Menghapusnya juga menghapus dokumen %1$s.</string>
+
+    <string name="search_documents">Cari dokumen</string>
+    <string name="search_files">Cari file atau folder</string>
+    <string name="search_folders">Cari folder</string>
+    <string name="search_in">Cari di %1$s</string>
+    <string name="clear_search">Hapus pencarian</string>
+    <string name="not_found">Tidak ada \"%1$s\"</string>
+    <string name="not_found_text">Coba kata lain. Pencarian melihat nama dokumen.</string>
+    <string name="files_empty">Belum ada file</string>
+    <string name="files_empty_text">Impor file atau buat folder lewat tombol di atas.</string>
+    <string name="create_folder">Buat folder</string>
+    <string name="new_folder">Folder baru</string>
+    <string name="add_new_folder">+ Folder baru</string>
+    <string name="folder_name">Nama folder</string>
+    <string name="folders">Folder</string>
+    <string name="documents">Dokumen</string>
+    <string name="all_folders">Semua folder</string>
+    <string name="all_documents">Semua dokumen</string>
+    <string name="all_folders_link">Lihat semua folder</string>
+    <string name="all_documents_link">Lihat semua dokumen</string>
+    <string name="move_to_folder">Pindah ke folder</string>
+    <string name="remove_from_folder">Keluarkan dari folder</string>
+    <string name="save_name">Simpan nama</string>
+    <string name="add_documents">+ Masukkan dokumen</string>
+    <string name="add_documents_button">Masukkan dokumen</string>
+    <string name="add_to_folder_title">Masukkan ke %1$s</string>
+    <string name="nothing_to_add">Semua dokumen sudah ada di folder ini.</string>
+    <string name="folder_empty">Folder ini kosong</string>
+    <string name="folder_empty_text">Masukkan dokumen yang sudah ada ke folder ini.</string>
+    <string name="delete_folder">Hapus folder</string>
+    <string name="delete_folder_title">Hapus folder %1$s?</string>
+    <plurals name="delete_folder_text">
+        <item quantity="other">%1$d dokumen di dalamnya tidak ikut terhapus. Semuanya dipindah ke luar folder.</item>
+    </plurals>
+    <plurals name="document_count">
+        <item quantity="other">%1$d dokumen</item>
+    </plurals>
+    <plurals name="add_count">
+        <item quantity="other">Masukkan %1$d dokumen</item>
+    </plurals>
+
+    <string name="appearance">Tampilan</string>
+    <string name="appearance_system">Ikut HP</string>
+    <string name="appearance_system_text">Mengikuti pengaturan HP</string>
+    <string name="appearance_light">Terang</string>
+    <string name="appearance_dark">Gelap</string>
+    <string name="language">Bahasa</string>
+    <string name="language_title" translatable="false">Bahasa / Language</string>
+    <string name="language_indonesian" translatable="false">Bahasa Indonesia</string>
+    <string name="language_indonesian_short" translatable="false">Indonesia</string>
+    <string name="language_english" translatable="false">English</string>
+    <string name="language_english_short" translatable="false">English</string>
+    <string name="contact">Kontak</string>
+    <string name="contact_text">Laporkan bug atau beri saran</string>
+    <string name="contact_email" translatable="false">scansaku.official@gmail.com</string>
+    <string name="no_email_app">Tidak ada aplikasi email di HP ini. Kirim ke %1$s.</string>
+    <string name="mode_card">Depan belakang</string>
+    <string name="photo_front">Foto sisi depan</string>
+    <string name="photo_back">Foto sisi belakang</string>
+    <string name="side_front">Sisi depan</string>
+    <string name="side_back">Sisi belakang</string>
+    <string name="choose_side">Sisi yang mana?</string>
+    <string name="watermark">Watermark</string>
+    <string name="watermark_none">Tidak ada</string>
+    <string name="watermark_text">Tulisan watermark</string>
+    <string name="watermark_apply">Pakai watermark</string>
+    <string name="watermark_remove">Hapus watermark</string>
+    <string name="watermark_preview">Contoh hasil watermark</string>
+    <string name="watermark_verify">Hanya untuk verifikasi</string>
+    <string name="watermark_job">Hanya untuk melamar kerja</string>
+    <string name="watermark_copy">Salinan</string>
+    <string name="merge_with">Gabung dengan dokumen lain</string>
+    <string name="merge_title">Gabung dokumen</string>
+    <string name="merge_hint">Nomor menunjukkan urutan di hasil gabungan.</string>
+    <string name="merge_pick_more">Pilih minimal 2 dokumen</string>
+    <string name="merge_button">Gabung %1$d dokumen</string>
+    <string name="merge_name_default">%1$s (gabungan)</string>
+    <string name="merge_note">%1$d halaman. Dokumen aslinya tetap ada.</string>
+    <string name="merge_confirm">Gabung</string>
+    <string name="merging">Menggabungkan…</string>
+    <string name="version">Versi</string>
+    <string name="free_notice">Gratis. Dilarang dijual atau diberi iklan.\nLisensi PolyForm Noncommercial 1.0.0</string>
+    <string name="copyright" translatable="false">© 2026 ScanSaku</string>
+    <string name="add_signature">+ Tambah tanda tangan</string>
+    <string name="delete_signature_title">Hapus tanda tangan ini?</string>
+    <string name="delete_signature_others">Tanda tangan lain tidak ikut terhapus.</string>
+    <string name="delete_signature_only">Tanda tangan bisa digambar lagi kapan saja.</string>
+    <string name="add_more_photos">+ Tambah foto lagi</string>
+    <string name="camera_more_hint">Foto lagi, atau tekan Selesai</string>
+</resources>

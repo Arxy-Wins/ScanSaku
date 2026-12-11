@@ -1,0 +1,170 @@
+# Tasks: ScanSaku
+
+**Input**: Dokumen desain di `specs/001-doc-scanner/` (spec, plan, research, data-model, contracts, quickstart)
+
+**Tests**: Disertakan untuk bagian berisiko (konstitusi prinsip V): penyimpanan, filter, tata letak, PDF, DOCX.
+
+`SRC` = `app/src/main/java/id/pribadi/scansaku`
+`TEST` = `app/src/test/java/id/pribadi/scansaku`
+
+Tampilan tiap layar mengikuti `contracts/ui.md`.
+
+Berlaku di semua tugas: log tidak mencatat isi dokumen, nama dokumen, atau path file (`security.md` 3.7).
+
+## Phase 1: Setup
+
+**Tujuan**: APK kosong berhasil di-build.
+
+- [x] T001 Pasang SDK `platforms/android-37.0` ke `~/Android/Sdk` dengan `~/Android/Sdk/cmdline-tools/latest/bin/android --no-metrics --sdk=$HOME/Android/Sdk sdk install platforms/android-37.0`
+- [x] T002 Cek versi stabil CameraX dan `org.opencv:opencv` di Maven, lalu buat `settings.gradle.kts`, `build.gradle.kts`, `gradle.properties`, `gradle/libs.versions.toml` (AGP 9.5.3, Kotlin 2.4.21, Compose BOM 2026.12.00, Navigation 2.10.2, Lifecycle 2.11.1, kotlinx.serialization, CameraX, OpenCV, `androidx.appcompat`, JUnit 4) dan `.gitignore` (`build/`, `.gradle/`, `local.properties`); `.gitignore` juga memuat `*.jks`, `*.keystore`, `keystore.properties`
+- [x] T003 Buat Gradle wrapper 9.9.3 (`gradlew`, `gradle/wrapper/`); unduh distribusi dari services.gradle.org dan cocokkan checksum
+- [x] T004 Buat `app/build.gradle.kts` (applicationId `id.pribadi.scansaku`, minSdk 29, compileSdk 37.2, targetSdk 36, Compose, JDK 17, `abiFilters` hanya `arm64-v8a`)
+- [x] T005 Buat `app/src/main/AndroidManifest.xml`: izin `CAMERA` saja, `INTERNET` dibuang dengan `tools:node="remove"`, `allowBackup="false"`, `dataExtractionRules`; buat `app/src/main/res/xml/data_extraction_rules.xml` yang mengecualikan semua data; semua komponen `exported="false"` kecuali activity peluncur
+- [x] T006 Buat `SRC/MainActivity.kt`, `SRC/ui/theme/Theme.kt` (warna terang dan gelap dari tabel di `contracts/ui.md`, ikut sistem), `app/src/main/res/values/strings.xml` (`app_name` "ScanSaku"; semua teks tampilan lewat sini, tidak ditulis langsung di kode), ikon app adaptif dari `contracts/logo/icon.svg` dan logo layar pertama dari `contracts/logo/wordmark.svg` (huruf Archivo Black diubah jadi path); jalankan `./gradlew assembleDebug` sampai berhasil; `MainActivity` turunan `AppCompatActivity` dengan tema turunan AppCompat
+
+## Phase 2: Foundational
+
+**Tujuan**: Data dan perender halaman siap.
+
+- [x] T007 Buat `SRC/data/Model.kt` sesuai `data-model.md`: Document (`name` "tidak boleh kosong", `pages` "minimal 1", `folderId`), Page (`type` `NORMAL|KTP`; `sides` "`NORMAL` tepat 1; `KTP` tepat 2"; `filter` `ORIGINAL|BRIGHT|GRAY|BLACK_WHITE`; `rotation` 0/90/180/270; `mirrored` boolean, default false; `signature` opsional), Side (`corners` 4 titik 0..1, `strokes`), Stroke, Signature, Folder, Draft
+- [x] T008 Tulis tes `TEST/data/DocumentRepositoryTest.kt`: buat dari draf, baca ulang, terbaru di atas, tulis atomik, gagal salin tidak meninggalkan folder dan draf tetap ada, buang draf tidak membuat dokumen; nama otomatis berisi tanggal dan jam; draf dengan dokumen tujuan menambah halaman di akhir dokumen itu
+- [x] T009 Implementasi `SRC/data/DocumentRepository.kt` dan `SRC/data/DraftStore.kt` (susunan file di `data-model.md`) sampai T008 lulus; path penyimpanan privat hanya memakai UUID, tidak pernah nama dokumen; nama otomatis `Scan <tanggal> <jam>` (FR-009); draf menyimpan `targetDocumentId` dan `mode`
+- [x] T010 Buat `SRC/ui/AppNavigation.kt` (Beranda, File, Kamera, Sudut, Edit, Detail) dan pasang di `SRC/MainActivity.kt`
+
+## Phase 3: User Story 1 - Scan, filter, simpan jadi PDF (P1) 🎯 MVP
+
+**Goal**: Foto → atur sudut → filter → Selesai → PDF → Download/Bagikan.
+
+**Independent Test**: quickstart langkah 1–8.
+
+- [x] T011 [P] [US1] Tulis tes `TEST/render/ImageFiltersTest.kt`: ORIGINAL tidak berubah, GRAY R=G=B, BLACK_WHITE hanya hitam/putih termasuk pada latar berbayang, BRIGHT lebih terang
+- [x] T012 [P] [US1] Tulis tes `TEST/render/PageLayoutTest.kt`: gambar tegak dan melebar di A4 (595x842 pt) proporsional, di tengah, tidak terpotong
+- [x] T013 [P] [US1] Tulis tes `TEST/export/PdfWriterTest.kt`: header `%PDF`, jumlah halaman benar, MediaBox mengikuti bentuk gambar, JPEG tersisip utuh dengan `DCTDecode`, tabel xref menunjuk offset yang benar, JPEG hasil ekspor tanpa segmen EXIF
+- [x] T014 [US1] Implementasi `SRC/render/ImageFilters.kt` (fungsi murni pada `IntArray`) sampai T011 lulus
+- [x] T015 [US1] Implementasi `SRC/render/PageLayout.kt` sampai T012 lulus
+- [x] T016 [US1] Implementasi `SRC/detect/EdgeDetector.kt` (langkah di `research.md` nomor 1) dan `SRC/detect/Perspective.kt` (luruskan dari 4 sudut)
+- [x] T017 [US1] Implementasi `SRC/render/PageRenderer.kt`: muat foto asli diperkecil sesuai kebutuhan, luruskan, terapkan filter; sisakan titik sambung untuk penghapus, tanda tangan, balik, putaran (urutan di `research.md` nomor 4)
+- [x] T018 [US1] Buat `SRC/camera/CameraController.kt` dan `SRC/ui/camera/CameraScreen.kt`: tanpa kotak di pratinjau, mode Satu foto dan Banyak foto, menu lampu kilat "Mati" (awal; `FLASH_MODE_OFF`), "Otomatis" (`FLASH_MODE_AUTO`), "Nyala terus" (`enableTorch(true)`), ikon sesuai pilihan, disembunyikan kalau HP tanpa lampu kilat, "Selesai (n)", tiap foto langsung ke draf, orientasi EXIF benar
+- [x] T019 [US1] Di `SRC/ui/camera/CameraScreen.kt`: layar izin ditolak, konfirmasi "Buang n foto?", dan tawaran melanjutkan draf saat app dibuka lagi; draf yang dilanjutkan kembali ke dokumen tujuan dan mode semula
+- [x] T020 [US1] Buat `SRC/ui/corners/CornersScreen.kt`: kotak hasil deteksi, sudut ditarik langsung (area sentuh 48dp, didahulukan daripada swipe), swipe antar foto, "Ulangi foto", "Lanjut ke edit"; buat `SRC/ui/corners/Magnifier.kt`: selama titik ditekan, lingkaran 140dp berisi foto asli diperbesar 2,5x di titik itu dengan tanda silang, di pojok atas yang berlawanan, hilang saat jari diangkat
+- [x] T021 [US1] Buat `SRC/ui/edit/EditScreen.kt` (gambar, swipe, tombol Filter, "Selesai"), `SRC/ui/edit/FilterScreen.kt` ("Terapkan ke foto ini", "Terapkan ke semua foto (n)"; satu foto: "Pakai") (perubahan draf lewat `ScanViewModel`, dokumen tersimpan lewat `HomeViewModel`); "Selesai" menyimpan dokumen; gagal tampil "Gagal menyimpan. Ruang penyimpanan tidak cukup."
+- [x] T022 [US1] Buat `SRC/ui/home/HomeScreen.kt` dan `HomeViewModel.kt` versi awal (daftar sederhana + tombol "Scan") serta `SRC/ui/detail/DetailScreen.kt` (grid halaman + tombol "Edit" dan "Bagikan")
+- [x] T023 [US1] Implementasi `SRC/export/PdfWriter.kt` sampai T013 lulus; gambar di-encode ulang dari hasil render sehingga tanpa EXIF
+- [x] T024 [US1] Implementasi `SRC/export/ExportDelivery.kt`: `MediaStore.Downloads` dan `FileProvider` (`app/src/main/res/xml/file_paths.xml`, daftarkan di manifest); nama file sesuai `contracts/export-files.md`; gagal tidak meninggalkan file setengah jadi; `FileProvider` `exported="false"`, hanya membuka `cache/share/` (tidak pernah `files/documents/` atau `files/draft/`), izin baca sementara `FLAG_GRANT_READ_URI_PERMISSION`; isi `cache/share/` dihapus saat app dibuka
+- [x] T025 [US1] Buat `SRC/export/ShareTargets.kt` (daftar app penerima sesuai `research.md` nomor 10, blok `<queries>` di manifest) dan `SRC/ui/share/ShareSheet.kt`: format PDF, baris "Kirim ke" berisi ikon app + "Lainnya", di bawahnya "Simpan ke Download", kemajuan "Halaman x dari n", pesan berhasil menyebut nama file
+- [ ] T026 [US1] Build APK, minta pengguna uji quickstart langkah 1–8; perbaiki temuan, terutama deteksi tepi; ukur SC-001 dan SC-002 (quickstart 1b, 1c)
+
+**Checkpoint**: App sudah berguna.
+
+## Phase 4: User Story 2 - Kelola dokumen (P2)
+
+**Goal**: Daftar dokumen, ganti nama, hapus, atur halaman.
+
+**Independent Test**: quickstart langkah 9–10.
+
+- [x] T027 [US2] Tambah tes di `TEST/data/DocumentRepositoryTest.kt`: ganti nama (kosong ditolak), hapus dokumen, tambah halaman di akhir, hapus halaman, ubah urutan; hapus dokumen atau halaman juga menghilangkan foto asli, tanda tangan, dan thumbnail
+- [x] T028 [US2] Tambah operasi tersebut di `SRC/data/DocumentRepository.kt` sampai T027 lulus; penghapusan mencakup foto asli, tanda tangan, dan thumbnail di `cache/thumbs/`
+- [x] T029 [US2] Lengkapi `SRC/ui/home/HomeScreen.kt`: thumbnail foto halaman pertama (cache di `SRC/render/ThumbnailCache.kt`), nama, jumlah halaman, tanggal, titik tiga, layar kosong, menu bawah
+- [x] T030 [US2] Lengkapi `SRC/ui/detail/DetailScreen.kt`: tambah halaman, tahan lalu seret, aksi TalkBack "Pindah ke depan/belakang", hapus halaman; pilih halaman dengan ketuk: tanpa pilihan "Edit semua" dan "Bagikan semua", ada pilihan "Hapus" (konfirmasi "Hapus n halaman?", semua terpilih = "Hapus dokumen ini?"), "Edit", "Bagikan" hanya untuk yang dipilih (`ShareSheet` dan `EditScreen` menerima daftar halaman); "+ Tambah halaman" membuat draf dengan `targetDocumentId` dokumen ini
+- [x] T031 [US2] Buat `SRC/ui/common/DocumentActions.kt`: ganti nama dan hapus dokumen dengan teks konfirmasi di `contracts/ui.md`
+
+## Phase 5: User Story 3 - Impor (P2)
+
+**Goal**: Galeri, file gambar, dan PDF masuk sebagai halaman.
+
+**Independent Test**: quickstart langkah 11–13.
+
+- [x] T032 [P] [US3] Implementasi `SRC/importer/GalleryImporter.kt` (Photo Picker → draf → layar sudut) dan sambungkan tombol "Galeri" di `SRC/ui/camera/CameraScreen.kt`; batasi ukuran piksel saat memuat, file rusak menampilkan pesan tanpa membuat app mati; tolak gambar di atas 100 megapiksel
+- [x] T033 [P] [US3] Implementasi `SRC/importer/FileImporter.kt` (`image/jpeg`, `image/png`; masuk utuh, EXIF diterapkan); batasi ukuran piksel saat memuat, file rusak menampilkan pesan tanpa membuat app mati; tolak gambar di atas 100 megapiksel
+- [x] T034 [P] [US3] Implementasi `SRC/importer/PdfImporter.kt` (`PdfRenderer`, latar putih, sekitar 200 dpi, urut); PDF rusak/berpassword tampil "PDF ini tidak bisa dibuka. Mungkin rusak atau berpassword." tanpa membuat dokumen; batasi jumlah halaman dan ukuran piksel tiap halaman: maks 100 halaman, sisi panjang maks 4000 px
+- [x] T035 [US3] Buat `SRC/ui/common/ImportSheet.kt` (pilihan "Kamera", "Galeri", "Penyimpanan") untuk tombol "Impor file" di layar File, dan tanpa "Kamera" di layar kosong `SRC/ui/home/HomeScreen.kt`; tombol "Impor file" di `SRC/ui/camera/CameraScreen.kt` langsung membuka penyimpanan; tambah tombol "Impor file saja" di layar izin kamera ditolak
+
+## Phase 6: User Story 5 - Alat edit lanjutan (P2)
+
+**Goal**: Putar, atur sudut lagi, penghapus, tanda tangan.
+
+**Independent Test**: quickstart langkah 16–18.
+
+- [X] T036 [US5] Tulis tes `TEST/render/EditGeometryTest.kt`: putaran 4x kembali semula; balik 2x kembali semula; balik kiri-kanan dan atas-bawah benar juga pada halaman yang sudah diputar 90 derajat; titik penghapus tetap menunjuk bagian foto yang sama setelah sudut berubah; posisi tanda tangan ikut berputar; tulis juga `TEST/render/EraserFillTest.kt`: isian di kertas krem berwarna krem (bukan putih), mengikuti gradasi bayangan, dan hasilnya sama persis walau piksel di bawah coretan diganti
+- [X] T037 [US5] Implementasi penghapus (`SRC/render/EraserFill.kt`, isian warna kertas sekitar, `research.md` nomor 4), tanda tangan, balik, dan putaran di `SRC/render/PageRenderer.kt` dan `SRC/render/EditGeometry.kt` sampai T036 lulus
+- [X] T038 [US5] Lengkapi barisan alat (Filter, Putar/Balik, Sudut, Tanda tangan, Penghapus) di `SRC/ui/edit/EditScreen.kt`, ikon hapus halaman untuk dokumen tersimpan; buat `SRC/ui/edit/RotateScreen.kt` ("Putar dan balik": "Putar kiri", "Putar kanan", "Balik kiri-kanan", "Balik atas-bawah", "Pakai"); Sudut membuka `CornersScreen` dengan "Deteksi otomatis lagi" dan "Pakai"; buat `SRC/ui/edit/CompareButton.kt` (tahan = tampil keadaan saat layar alat dibuka, berlabel "Sebelum"; TalkBack: ketuk untuk berganti) dan pasang di `FilterScreen.kt`; buat `SRC/ui/edit/DiscardChangesDialog.kt` ("Buang perubahan?", "Perubahan belum diterapkan dan akan hilang.", "Lanjut edit"/"Buang"), muncul saat tutup atau `BackHandler` di layar Filter, Putar, Sudut, Tanda tangan, Penghapus hanya kalau ada perubahan belum dipakai; di `FilterScreen.kt` untuk halaman tersimpan: "Pakai" dan "Terapkan ke semua halaman"
+- [X] T039 [P] [US5] Buat `SRC/ui/edit/EraserScreen.kt`: penggeser ukuran kuas (tanpa tulisan, label TalkBack "Ukuran kuas") dan pratinjau lingkaran, "Urungkan" (`enabled = false` selama belum ada coretan), "Pakai", pasang `CompareButton`
+- [X] T040 [P] [US5] Buat `SRC/ui/edit/SignatureScreen.kt`: gambar dengan jari (PNG transparan), "Ulangi", lalu seret dan ubah ukuran, "Pakai", "Hapus tanda tangan", pasang `CompareButton`
+
+## Phase 7: User Story 4 - Ekspor DOCX, JPG, PNG (P3)
+
+**Goal**: Format tambahan.
+
+**Independent Test**: quickstart langkah 14–15.
+
+- [X] T041 [P] [US4] Tulis tes `TEST/export/DocxWriterTest.kt`: ZIP valid, XML bisa di-parse, 3 gambar urut, halaman A4, proporsi terjaga, gambar di dalamnya tanpa EXIF
+- [X] T042 [US4] Implementasi `SRC/export/DocxWriter.kt` sampai T041 lulus
+- [X] T043 [P] [US4] Implementasi `SRC/export/ImageExporter.kt`: `<nama>_01.jpg` / `.png`, tanpa EXIF dari foto asli; tulis dulu tes `TEST/export/ImageExporterTest.kt`: nama file bernomor urut sesuai urutan halaman, karakter terlarang diganti, hasil tanpa EXIF
+- [X] T044 [US4] Tambah pilihan Word, JPG, PNG di `SRC/ui/share/ShareSheet.kt` dan dukungan banyak file serta MIME di `SRC/export/ExportDelivery.kt`
+
+## Phase 8: User Story 6 - Folder dan cari (P3)
+
+**Goal**: Folder satu tingkat dan pencarian nama.
+
+**Independent Test**: quickstart langkah 19–20.
+
+- [X] T045 [US6] Tulis tes `TEST/data/FolderRepositoryTest.kt`: buat, ganti nama (kosong ditolak), pindahkan dokumen, hapus folder tidak menghapus dokumen, cari nama tanpa membedakan huruf besar
+- [X] T046 [US6] Implementasi `SRC/data/FolderRepository.kt` (`folders.json`, tulis atomik) dan pencarian sampai T045 lulus
+- [X] T047 [US6] Buat `SRC/ui/files/FilesScreen.kt` dan `FolderScreen.kt` (daftar lengkap di `SRC/ui/files/AllFoldersScreen.kt` dan `AllDocumentsScreen.kt`, dengan kolom cari): 3 folder dan 3 dokumen terbaru dengan "Lihat semua folder"/"Lihat semua dokumen", isi folder, "Masukkan dokumen" (centang beberapa), kosong, ganti nama, hapus; tambah "Pindah ke folder" di `SRC/ui/common/DocumentActions.kt`; tampilkan nama folder di bawah nama dokumen pada `SRC/ui/detail/DetailScreen.kt`
+- [X] T048 [US6] Tambah kolom cari dan keadaan tidak ketemu di `SRC/ui/home/HomeScreen.kt` ("Cari dokumen"), `SRC/ui/files/FilesScreen.kt` ("Cari file atau folder"), dan `SRC/ui/files/FolderScreen.kt` ("Cari di <nama folder>", hanya isi folder itu)
+
+## Phase 9: User Story 7 - Ukuran file (P3)
+
+**Goal**: Pilihan Kecil, Sedang, Asli.
+
+**Independent Test**: quickstart langkah 21.
+
+- [X] T049 [US7] Tulis tes `TEST/export/ExportSizeTest.kt`: dimensi dan kualitas tiap pilihan sesuai `research.md` nomor 7; gambar kecil tidak diperbesar
+- [X] T050 [US7] Implementasi `SRC/export/ExportSize.kt` dan pakai di `PdfWriter`, `DocxWriter`, `ImageExporter` sampai T049 lulus
+- [X] T051 [US7] Tambah baris "Ukuran file" (bawaan Asli) di `SRC/ui/share/ShareSheet.kt`; pesan berhasil "<nama>.pdf · 1,4 MB tersimpan di Download"
+
+## Phase 10: User Story 8 - Kartu depan belakang (P3)
+
+**Goal**: Dua sisi kartu jadi satu halaman A4 seukuran asli.
+
+**Independent Test**: quickstart langkah 22.
+
+- [X] T052 [US8] Tambah tes di `TEST/render/PageLayoutTest.kt`: dua kotak 242,6 x 153,0 pt, di tengah A4, depan di atas, tidak bertumpuk
+- [X] T053 [US8] Implementasi tata letak KTP di `SRC/render/PageLayout.kt` dan `SRC/render/PageRenderer.kt` sampai T052 lulus
+- [X] T054 [US8] Tambah mode "Depan belakang" (tipe halaman `KTP` di data) di `SRC/ui/camera/CameraScreen.kt`: sisi depan → sudut → sisi belakang → sudut → edit; keluar di tengah minta konfirmasi dan tidak membuat halaman satu sisi; draf yang baru berisi sisi depan dilanjutkan ke sisi belakang
+- [X] T055 [US8] Di `SRC/ui/edit/EditScreen.kt`: Sudut dan Penghapus pada halaman depan belakang menanyakan "Sisi depan" atau "Sisi belakang"
+
+## Phase 11: Polish
+
+- [X] T056 Buat `SRC/data/Settings.kt` dan `SRC/ui/settings/SettingsScreen.kt` sebagai tab ketiga "Pengaturan": baris "Tampilan" (ikon matahari/bulan; lembar Ikut HP, Terang, Gelap), "Bahasa" (lembar Bahasa Indonesia, English), "Kontak" ("Laporkan bug atau beri saran" + alamat email `scansaku.official@gmail.com` dari `strings.xml`; buka dengan `ACTION_SENDTO` `mailto:`, tangani kalau tidak ada aplikasi email); terjemahkan semua teks ke `app/src/main/res/values-en/strings.xml` dan ganti dengan `AppCompatDelegate.setApplicationLocales` (`research.md` 12b); ikon app mengikuti tampilan aktif lewat dua `activity-alias` di `AndroidManifest.xml` dan `SRC/ui/settings/AppIcon.kt` (`research.md` 12c, ikon dari `contracts/logo/icon-gelap.svg`), logo layar pertama putih di mode gelap; hanya `.IconLight` dan `.IconDark` yang `exported="true"`, `MainActivity` `exported="false"` (pastikan di HP alias tetap bisa membuka app); di manifest daftarkan `AppLocalesMetadataHolderService` dengan `autoStoreLocales` (`exported="false"`) supaya pilihan bahasa tersimpan di Android di bawah 13
+- [ ] T057 Periksa TalkBack, ukuran huruf sistem terbesar, dan area sentuh 48dp di semua layar `SRC/ui/`
+- [X] T058 Siapkan kunci tanda tangan di luar repo dan `signingConfig` release di `app/build.gradle.kts` yang membaca `keystore.properties` (ingatkan pengguna mencadangkan kunci dan passwordnya); jalankan `./gradlew testDebugUnitTest assembleRelease`; periksa manifest gabungan: tanpa izin `INTERNET`, komponen `exported` sesuai `security.md` 3.3; periksa kode tidak mencatat data dokumen ke log; salin APK ke `dist/scansaku.apk`
+- [ ] T059 Minta pengguna uji semua langkah `quickstart.md`, termasuk mode pesawat dan waktu ekspor 10 halaman
+- [ ] T060 Tulis `README.md`: cara build dan pasang APK, termasuk membuat dan mencadangkan kunci tanda tangan
+
+## Dependencies
+
+Setup → Foundational → US1 → US2 → (US3, US5, US4, US6 bebas urutan) → US7 (butuh US4) → US8 (butuh US5) → Polish
+
+## Parallel
+
+- US1: T011, T012, T013
+- US3: T032, T033, T034
+- US5: T039, T040
+- US4: T041, T043
+
+## Strategy
+
+MVP = Phase 1–3 (T001–T026). Coba di HP dulu, terutama deteksi tepi, baru lanjut. Setiap akhir
+phase hasilkan APK.
+
+## Tambahan: US9 dan versi 1.0
+
+- [X] T061 Versi 1.0 dan hak cipta di Pengaturan (FR-042)
+- [X] T062 Watermark di menu Bagikan: `render/Watermark.kt`, `ui/share/WatermarkEditor.kt` (FR-040)
+- [X] T063 Gabung dokumen: `DocumentRepository.merge`, `ui/files/MergeScreen.kt` (FR-041)
+- [ ] T064 Pemilik mencoba watermark dan gabung dokumen di HP
+- [X] T065 Tanda tangan lebih dari satu (FR-043): `data/Model.kt`, `ui/edit/SignatureScreen.kt`
+- [ ] T066 Pemilik mencoba tanda tangan lebih dari satu di HP
+- [X] T067 Tombol kembali dan tambah foto (FR-044)
+- [ ] T068 Pemilik mencoba tombol kembali di HP
