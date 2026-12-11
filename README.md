@@ -15,6 +15,10 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/lisensi-PolyForm%20Noncommercial-blue?style=flat-square" alt="Lisensi PolyForm Noncommercial" /></a>
 </p>
 
+<p align="center">
+  <a href="https://github.com/Arxy-Wins/ScanSaku/releases/latest/download/ScanSaku.apk"><img src="https://img.shields.io/badge/Unduh%20APK-2563EB?style=for-the-badge&logo=android&logoColor=white" alt="Unduh APK" /></a>
+</p>
+
 ---
 
 ## Daftar isi
@@ -38,9 +42,9 @@ mana-mana tanpa kamu yang membagikannya.
 
 ## Unduh dan pasang
 
-1. Buka halaman [Releases](https://github.com/Arxy-Wins/ScanSaku/releases/latest).
-2. Unduh file `ScanSaku-v1.0.apk`.
-3. Buka file itu di HP. Kalau diminta, izinkan pemasangan dari sumber tersebut.
+1. [**Unduh ScanSaku.apk**](https://github.com/Arxy-Wins/ScanSaku/releases/latest/download/ScanSaku.apk). Versi lain ada di halaman
+   [Releases](https://github.com/Arxy-Wins/ScanSaku/releases).
+2. Buka file itu di HP. Kalau diminta, izinkan pemasangan dari sumber tersebut.
 
 Butuh Android 10 atau lebih baru, HP 64-bit (arm64).
 
