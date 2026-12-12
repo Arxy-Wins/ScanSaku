@@ -1,7 +1,8 @@
 # Kontrak Tampilan
 
 Acuan visual: canvas desain <https://claude.ai/artifact/57A3BDQVZL9pGQAVhKhYJb> (nomor papan di
-bawah). Kalau canvas dan file ini berbeda, perbarui salah satunya sebelum coding.
+bawah). Kalau canvas dan file ini berbeda, perbarui salah satunya sebelum coding. Sejak 1.5 acuannya
+halaman canvas "1.5".
 
 ## Warna
 | Peran | Terang | Gelap |
@@ -17,25 +18,31 @@ bawah). Kalau canvas dan file ini berbeda, perbarui salah satunya sebelum coding
 Huruf Roboto. Area sentuh minimal 48dp. Layar kamera dan edit foto selalu gelap.
 
 ## Beranda dan File (papan 1)
-- Menu bawah tiga tab: **Beranda**, **File**, dan **Pengaturan**.
+- Menu bawah empat tab: **Beranda**, **File**, **Alat**, dan **Pengaturan**.
 - Beranda: kolom "Cari dokumen", daftar "Terbaru" (thumbnail foto halaman
   pertama, nama, jumlah halaman, tanggal, titik tiga), tombol "Scan".
-- File: kolom "Cari file atau folder" (hasil: folder dan dokumen), "Impor file", "Buat folder", bagian "Folder" (3 terbaru)
+- File: kolom "Cari file atau folder" (hasil: folder, dokumen, file hasil), "Tambah file", "Buat folder", bagian "Folder" (3 terbaru)
   dan "Dokumen" (3 terbaru). Di kanan judul: "Lihat semua folder" / "Lihat semua dokumen". Bagian yang
-  kosong (folder atau dokumen) disembunyikan. Kosong semua: "Belum ada file", "Impor file atau buat folder
-  lewat tombol di atas."
+  kosong (folder atau dokumen) disembunyikan. Kosong semua: "Belum ada file", "Foto kertas, atau ambil dari
+  galeri dan penyimpanan.", tombol "Tambah file" dan "Buat folder".
 - Semua folder / Semua dokumen: tombol kembali, judul, kolom "Cari folder" / "Cari dokumen", daftar
   lengkap dari yang terbaru.
 - Beranda dan layar pertama tanpa logo, supaya tidak memakan tempat.
-- Kosong: "Belum ada dokumen", tombol "Scan dokumen pertama" dan "Impor file".
+- Pengingat pembaruan (1.5, sebulan sekali, FR-083): kotak di tengah layar, judul "Cek pembaruan", "Sudah sebulan.
+  Cek apakah ada versi baru ScanSaku? Pembaruan bisa memuat fitur baru dan perbaikan keamanan. Halaman rilis
+  dibuka di browser.", tombol "Nanti" dan "Cek pembaruan".
+- Kosong: "Belum ada dokumen", satu tombol "Tambah file".
 - Cari tidak ketemu (papan 9): `Tidak ada "<kata>"`, tombol "Hapus pencarian".
 
-## Impor file (papan 1)
-- "Impor file" membuka lembar bawah. Di tab File tiga pilihan; di layar kosong tanpa "Kamera":
-  **Kamera** ("Foto dokumen sekarang") → layar kamera;
-  **Galeri** ("Pilih foto yang sudah ada") → atur sudut → edit → Selesai;
-  **Penyimpanan** ("Gambar atau PDF di HP") → langsung jadi dokumen.
-- Di layar kamera, "Galeri" dan "Impor file" tetap langsung membuka galeri dan penyimpanan.
+## Tambah file
+- "Tambah file" (tab File dan layar pertama) membuka lembar bawah berjudul "Tambah file":
+  **Scan** ("Foto dokumen sekarang") → layar kamera;
+  **Dari galeri** ("Pilih foto yang sudah ada") → atur sudut → edit → Selesai;
+  **Dari penyimpanan** ("Gambar atau file di HP") → gambar dan PDF langsung jadi dokumen; Word,
+  Excel, PowerPoint, CSV, dan Markdown disimpan apa adanya di tab File.
+- Di layar kamera, "Galeri" membuka galeri (→ atur sudut → edit → Selesai) dan "Impor file" membuka
+  penyimpanan (gambar atau PDF langsung jadi dokumen).
+- Layar izin kamera ditolak: "Buka pengaturan", "Galeri", "Impor file saja".
 
 ## Kamera (papan 2)
 - Tanpa kotak di pratinjau. Mode: "Satu foto", "Banyak foto", "Depan belakang".
@@ -101,10 +108,17 @@ Huruf Roboto. Area sentuh minimal 48dp. Layar kamera dan edit foto selalu gelap.
 - Folder: isi, "+ Masukkan dokumen" (centang beberapa), keadaan kosong, ganti nama, hapus.
 
 ## Pengaturan (papan 1 dan 10)
-- Judul "Pengaturan", tiga baris:
+- Judul "Pengaturan", baris:
   - "Tampilan" dengan pilihan aktif dan ikon (matahari saat terang, bulan saat gelap) → lembar
     "Tampilan": "Ikut HP" (bawaan), "Terang", "Gelap".
   - "Bahasa" dengan bahasa aktif → lembar "Bahasa / Language": "Bahasa Indonesia" (bawaan), "English".
+  - "Penyimpanan dokumen" (1.5), nilai "Documents/ScanSaku · n dokumen" → lembar "Penyimpanan dokumen": lokasi
+    folder, jumlah dokumen, status izin, "Dokumen tetap ada kalau ScanSaku dihapus. Hapus folder ini lewat
+    app File kalau ingin menghapusnya."
+  - "Tanda tangan digital" (1.5), keterangan "Sertifikat dan penerbit tepercaya" → kelola sertifikat dan
+    "Penerbit tepercaya" tanpa membuka alat (layar sama dengan di bawah).
+  - "Cek pembaruan" (1.5), keterangan "Versi 1.5 · buka halaman rilis di browser" → membuka halaman rilis app
+    di browser HP.
   - "Kontak", "Laporkan bug atau beri saran", alamat email `scansaku.official@gmail.com`. Ditekan: buka aplikasi
     email.
 - Teks di dokumen ini adalah versi Indonesia; versi Inggris di `values-en/strings.xml`.
@@ -125,7 +139,7 @@ Huruf Roboto. Area sentuh minimal 48dp. Layar kamera dan edit foto selalu gelap.
 | Hapus dokumen | "Hapus <nama>?" / "Dokumen dan n halamannya hilang dan tidak bisa dikembalikan." |
 | Hapus folder | "Hapus folder <nama>?" / "n dokumen di dalamnya tidak ikut terhapus. Semuanya dipindah ke luar folder." |
 | Keluar kamera | "Buang n foto?" / "Foto belum disimpan menjadi dokumen. Kalau keluar sekarang, fotonya hilang." |
-| Izin kamera ditolak | "Kamera belum diizinkan"; tombol "Buka pengaturan", "Impor file saja" |
+| Izin kamera ditolak | "Kamera belum diizinkan"; tombol "Buka pengaturan", "Galeri", "Impor file saja" |
 | PDF gagal dibuka | "PDF ini tidak bisa dibuka. Mungkin rusak atau berpassword." |
 | Memori penuh | "Gagal menyimpan. Ruang penyimpanan tidak cukup." |
 
@@ -135,4 +149,113 @@ Huruf Roboto. Area sentuh minimal 48dp. Layar kamera dan edit foto selalu gelap.
   "Pakai watermark", "Hapus watermark".
 - Titik tiga dokumen: "Gabung dengan dokumen lain" (kalau ada minimal dua dokumen). Layar pilih dengan nomor
   urut, tombol "Gabung N dokumen", lalu dialog nama.
-- Pengaturan: baris "Versi", di bawahnya hak cipta dan lisensi.
+- Pengaturan: nomor versi tampil di baris "Cek pembaruan" (tidak ada baris "Versi" terpisah); di bawah daftar ada
+  hak cipta dan lisensi.
+
+## Tab Alat (1.5, papan "Konverter")
+- Judul "Alat". Di bawahnya kolom "Cari alat" (memfilter nama alat dan format file; contoh "excel" menampilkan "Excel ke CSV" dan
+  "CSV ke Excel"). Tanpa hasil: `Tidak ada "paspor"`, "Coba kata lain. Pencarian melihat nama alat.", tombol
+  "Hapus pencarian".
+- Enam kelompok (grid dua kolom, paling banyak empat alat; tile "Ubah gambar" bersubjudul "JPG · PNG · HEIC"):
+  - "Foto dan gambar": "Foto ke PDF", "PDF ke Gambar", "Ubah gambar".
+  - "Word dan teks": "Word ke PDF", "Word ke Markdown", "Markdown ke PDF", "Markdown ke Word".
+  - "Tabel": "Excel ke CSV", "CSV ke Excel".
+  - "Presentasi": "PPT ke PDF", "PDF ke PPT", "PPT ke Word", "Word ke PPT".
+  - "Alat file": "Gabung PDF", "Pisah PDF", "Kecilkan file".
+  - "Tanda tangan": "Tanda tangan gambar", "Tanda tangan digital", "Periksa tanda tangan".
+- **Banyak file (FR-095)**, berlaku di semua alat konversi (bukan Pisah PDF, Tanda tangan gambar, Tanda tangan digital,
+  Periksa tanda tangan):
+  - Layar pilih: tombol "Pilih file" (bisa pilih banyak sekaligus). Sesudahnya tampil **daftar file**: tiap baris berisi
+    lencana jenis, nama, besar, dan tombol hapus ("Hapus <nama>"); di bawah daftar "+ Tambah file" (pilihan banyak lagi) dan
+    ringkasan "3 file · 8,2 MB". Maksimal 50; melewati itu: "Paling banyak 50 file sekali jalan."
+  - Satu file: kolom "Nama hasil". Banyak file: kolom diganti keterangan "Hasil memakai nama asli tiap file."
+  - Tombol mulai memuat jumlah: "Ubah 3 file ke JPG", "Ubah ke PDF"; nonaktif kalau daftar kosong.
+  - Proses: "Mengubah 3 dari 12", nama file yang sedang diproses, bar kemajuan, tombol "Batal" ("Yang sudah selesai tetap
+    tersimpan.").
+  - Hasil: "Selesai" dan "12 gambar tersimpan di tab File." atau, kalau ada yang gagal, "10 berhasil, 2 gagal" dengan daftar
+    gagal (nama dan alasan: "Rusak", "Berpassword", "Tidak bisa dibaca di HP ini", "Terlalu besar") dan "Bagikan", "Simpan ke
+    Download" untuk semua hasil. File yang dilewati disebut: "1 file sudah berformat JPG, dilewati."
+- Alur (contoh Word ke PDF): "Pilih file Word", "File diubah di HP ini, tidak dikirim ke mana pun.",
+  tombol "Pilih file .docx" → nama dan besar file, "Nama hasil", "Susunan halaman bisa sedikit berbeda
+  dari aslinya.", "Ubah ke PDF" → "Selesai", "<nama>.pdf, n halaman. Tersimpan di tab File.", "Bagikan",
+  "Simpan ke Download".
+- Layar Markdown (Word ke Markdown, Markdown ke PDF, Markdown ke Word) diawali: "Markdown (.md) adalah catatan teks
+  biasa dengan tanda sederhana, misalnya # untuk judul."
+- "Ubah gambar": judul "Ubah gambar", daftar file (nama dan besar; lihat Banyak file), "Ubah ke" dengan dua pilihan: format selain format file asal (JPG, PNG, atau HEIC; file HEIC memakai lencana "HEIC"), "Nama hasil",
+  tombol "Ubah ke JPG" (atau PNG, HEIC). Hanya untuk PNG transparan: "JPG tidak bisa transparan,
+  jadi bagian transparan jadi putih. File PNG asalmu tidak berubah." Untuk file HEIC: "Lokasi dan data kamera tidak ikut ke hasil.
+  File HEIC asalmu tidak berubah." HP yang tidak bisa membuat HEIC: pilihan "HEIC" nonaktif dan tulisan "HP ini belum bisa membuat HEIC. Pilih PNG."
+  Penjelasan satu baris di bawah pilihan bila HEIC terlibat: "HEIC: format foto baru di HP. Kecil, tetapi tidak semua app dan komputer bisa membukanya. JPG paling aman untuk dibagikan." Catatan transparan mengikuti pilihan ("JPG tidak bisa transparan, ..." atau "HEIC tidak bisa transparan, ..."). Alasan HEIC nonaktif tepat di bawah baris pilihan (bukan di bagian bawah layar). Hasil: tambah "Hasil bisa lebih besar dari file asal." HEIC tidak terbaca (satu file): layar "HEIC ini tidak bisa dibaca di HP ini." dengan tombol "Pilih file lain"; di daftar banyak file: baris diberi tanda "Tidak bisa dibaca" dan file lain tetap diproses. Hasil: "Selesai", "1 gambar tersimpan di tab File.",
+  nama file dan ukuran, "Bagikan", "Simpan ke Download".
+- "Kecilkan file" (judul "Kecilkan file"): baris file, "Nama hasil", tombol "Kecilkan". Teks bantu menurut jenis: PDF
+  "Teks tetap bisa dicari. Gambar di dalamnya dikompres."; JPG/PNG "Ukuran gambar (lebar × tinggi) tetap sama."; Word dan
+  PowerPoint "Hanya gambar di dalam file yang dikecilkan. Teks dan susunan halaman tidak berubah." Hasil: "Selesai",
+  "Sebelum" dan "Sesudah" (besar file), "<nama> tersimpan di tab File.", "Bagikan", "Simpan ke Download". PNG tanpa bagian
+  transparan yang hampir tidak mengecil: tambahan "PNG sulit dikecilkan; ubah ke JPG kalau mau jauh lebih kecil." dan
+  tombol "Ubah ke JPG". Tidak bisa lebih kecil: "Sudah paling kecil", "File ini tidak bisa dikecilkan lagi, jadi tidak
+  ada file baru dibuat.", tombol "Pilih file lain".
+- "Tanda tangan gambar" di PDF (bukan tanda tangan digital): "Pilih halaman" → layar gambar dan layar tempel yang sama dengan edit foto (tanda silang merah
+  di pojok tanda tangan terpilih, "+ Tambah tanda tangan", "Tahan untuk lihat sebelumnya") → "Simpan PDF".
+
+## Layar 1.5 lain (sudah di canvas, disetujui pemilik 2026-12-12)
+- Header layar Edit (semua keadaan): pil "Kembali", ikon hapus halaman (hanya untuk dokumen tersimpan), "Selesai";
+  judul "Edit" (satu foto) atau "Halaman N dari M" dengan "Geser untuk melihat foto lain". Selalu gelap.
+- Layar teks: satu baris di bawah halaman, "Tahan sebuah kata untuk memilih dan menyalin teks di halaman."
+- "Data kartu" (menggantikan "Data KTP"): NIK, Nama, Alamat dengan tombol salin; "Cocokkan dengan kartunya. Hasil baca
+  bisa salah."
+- Izin penyimpanan: layar pertama "Izinkan akses ke semua file" dengan tiga langkah (1. Tekan Buka pengaturan.
+  2. Nyalakan "Izinkan akses ke semua file" untuk ScanSaku. 3. Kembali ke ScanSaku.). Izin ditolak: "Dokumen belum
+  bisa disimpan", "ScanSaku butuh izin akses ke semua file untuk menyimpan dokumen di folder Documents/ScanSaku.",
+  tiga langkah yang sama, "Belum siap? Tutup ScanSaku dan beri izin nanti lewat Pengaturan HP.", tombol "Buka pengaturan".
+- Lembar Bagikan: "Bagikan sebagai" (PDF, Word, JPG, PNG), "Isi file Word" (Gambar, Teks; hanya untuk Word),
+  "Ukuran file", baris info file ("<nama>.pdf · n halaman"), baris "Watermark", "Kirim ke", "Simpan ke Download".
+  Watermark: tanda silang, contoh hasil, "Tulisan watermark", saran, "Pakai watermark", "Hapus watermark".
+- Dialog dan keadaan: "Lanjutkan scan?" ("Ada N foto yang belum disimpan.", Buang/Lanjutkan); "Sisi yang mana?" (Sisi depan,
+  Sisi belakang); titik tiga folder (Ganti nama, Hapus folder) dan dialog "Ganti nama"; "Mengimpor halaman N…";
+  "Menggabungkan…"; pesan galat dengan "Tutup"; "Tidak ada aplikasi email di HP ini. Kirim ke scansaku.official@gmail.com.";
+  Gabung nonaktif "Pilih minimal 2 dokumen"; Filter dokumen tersimpan ("Pakai", "Terapkan ke semua halaman").
+- Isi folder berisi: titik tiga folder dan "+ Masukkan dokumen".
+
+## Tanda tangan digital (1.5, papan `TtdDigital`, `TtdDigitalGalat`, `PeriksaTtd`; disetujui pemilik 2026-12-12)
+Teks Indonesia; Inggris di `values-en/strings.xml`. Teks tidak pernah memakai kata "sah" dan tidak menyebut nama penyedia sertifikat.
+- **Belum ada sertifikat**: judul "Tanda tangan digital", "Impor sertifikatmu", "ScanSaku tidak menyediakan sertifikat. Impor
+  berkas .p12 atau .pfx milikmu. Kuncinya disimpan di HP ini dan tidak bisa dikeluarkan lagi.", "Sertifikat didapat dari penyedia
+  sertifikat elektronik, bukan dari ScanSaku.", tombol "Pilih berkas sertifikat" (file picker).
+- **Sandi**: judul "Impor sertifikat", baris berkas (nama dan besar), kolom "Sandi sertifikat" dengan tombol mata, "Sandi hanya dipakai
+  sekarang untuk membuka berkas. Tidak disimpan.", tombol "Impor".
+- **Sertifikat aktif**: kartu nama pemilik, "Penerbit: …", "Berlaku sampai …"; baris "Penerbit tepercaya" ("n penerbit"); "Pilih PDF yang
+  mau ditandatangani. Gambar tanda tangan yang sudah ditempel ikut tampil di halaman."; tombol "Pilih PDF", "Ganti sertifikat",
+  "Hapus sertifikat". Sertifikat kedaluwarsa: lencana "Kedaluwarsa", "Sertifikat ini sudah kedaluwarsa. Impor sertifikat yang masih
+  berlaku untuk menandatangani.", "Pilih PDF" nonaktif.
+- **Pilih tampilan di halaman**: baris PDF (nama, halaman); "Tampilan di halaman" dengan dua pilihan: "Dengan gambar tanda tangan"
+  ("Gambar atau tempel tanda tangan di halaman, lalu PDF ditandatangani. Terlihat dan bisa diperiksa.") dan "Tanpa gambar"
+  ("Tidak ada yang terlihat di halaman. Tanda tangan hanya ada di dalam berkas."); "Layar gambar dan letakkan sama dengan alat
+  Tanda tangan gambar."; tombol "Lanjut".
+- **Simpan**: "siap ditandatangani", ringkasan halaman dan jumlah tanda tangan gambar, "Nama hasil", "Memakai hash SHA-256.", "Tanpa
+  internet, tidak ada cap waktu dari server.", "Setelah ditandatangani, mengubah PDF ini merusak tanda tangannya.", tombol
+  "Tanda tangani".
+- **Kunci layar**: layar sistem Android ("Konfirmasi dengan kunci layar", "Untuk menandatangani <nama>.pdf. Layar ini dari sistem Android,
+  bukan dari ScanSaku."), Batal. Wajib tiap tanda tangan.
+- **Menandatangani**: "Menandatangani…". **Hasil**: "Selesai", "<nama> ditandatangani.pdf, n halaman. Ditandatangani digital oleh <nama>
+  · SHA-256. Tersimpan di tab File.", "Bagikan", "Simpan ke Download". Bagikan dan simpan mengirim byte persis apa adanya.
+- **Galat**: "Sandi salah. Coba lagi."; "Pasang kunci layar dulu" (tombol "Buka pengaturan"); "Impor sertifikatmu lagi" (kunci tidak berlaku
+  setelah kunci layar berubah, tombol "Impor lagi"); "Jenis kunci ini belum didukung" (RSA dan EC P-256/P-384/P-521, tombol "Pilih berkas
+  lain"); "Sertifikat sudah kedaluwarsa"; "Berkas ini tidak berisi kunci pribadi".
+- **Dialog**: "Hapus sertifikat?" ("Kuncinya dihapus dari HP ini. PDF yang sudah kamu tandatangani tetap bertanda tangan. Untuk menandatangani
+  lagi, impor sertifikat lagi.", Batal / Hapus sertifikat, merah); "Tanda tangan digital akan hilang" (muncul bila alat lain mengubah PDF
+  bertanda tangan: "PDF ini sudah bertanda tangan digital. Kalau dilanjutkan, hasilnya tidak lagi bertanda tangan digital.", tombol "Hapus
+  tanda tangan", merah).
+- **Periksa tanda tangan**: "Periksa PDF yang kamu terima", "Pilih PDF, lalu ScanSaku memeriksa apakah tanda tangan digitalnya masih utuh.
+  Diperiksa di HP ini, tidak dikirim ke mana pun.", tombol "Pilih PDF" (file picker, bukan Tambah file); "Memeriksa…".
+- **Hasil periksa** (empat keadaan, per penandatangan bila lebih dari satu: "2 tanda tangan digital"):
+  - "Tidak berubah sejak ditandatangani": Penandatangan, Penerbit + "Dikenal di HP ini" atau "Belum dikenal di HP ini", "Tanggal di tanda
+    tangan" ("Menurut jam HP penandatangan"), Algoritma "SHA-256", baris "Belum dicek": "Pencabutan sertifikat dan cap waktu" ("Pencabutan
+    sertifikat tidak dicek, dan tanda tangan tidak punya cap waktu, karena app tanpa internet."), tombol "Pilih PDF lain". Penerbit belum
+    dikenal: tombol "Tambah penerbit tepercaya".
+  - "Berubah setelah ditandatangani": "Isi PDF ini berbeda dari saat ditandatangani oleh <nama>. Minta pengirim mengirim ulang file aslinya."
+  - "Rusak atau tidak bisa dibaca": "Tanda tangan digital di PDF ini tidak bisa dibaca. Minta pengirimnya mengirim ulang."
+  - "PDF ini tidak punya tanda tangan digital": "Mungkin PDF ini hanya memakai gambar tanda tangan, yang tidak bisa diperiksa."
+- **Penerbit tepercaya**: daftar (nama, "Berlaku sampai …"), "ScanSaku menilai penerbit dari daftar bawaan Android dan daftar ini. Tambahkan
+  hanya penerbit yang kamu percaya.", tombol "Tambah penerbit (.cer)". Konfirmasi "Tambah penerbit": baris berkas, Nama, Berlaku sampai,
+  "Sidik jari SHA-256", "Cocokkan sidik jari ini dengan yang diberikan penerbitmu. Hanya tambahkan kalau kamu yakin berkas ini benar-benar dari
+  penerbitnya. PDF yang rantainya sampai ke penerbit ini akan tampil "Dikenal di HP ini".", tombol "Percayai penerbit ini", "Batal".

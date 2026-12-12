@@ -34,7 +34,7 @@
   gambar), orientasi EXIF diterapkan. Sudutnya bisa diatur belakangan.
 - **PDF**: `android.graphics.pdf.PdfRenderer`, tiap halaman dirender ke JPEG (latar putih, sekitar
   200 dpi), satu per satu. Teks menjadi gambar; PDF berpassword tidak didukung.
-- Tidak ada yang butuh izin penyimpanan.
+- Tidak ada yang butuh izin penyimpanan sampai 1.0; sejak 1.5 izin itu diminta untuk folder dokumen (nomor 19).
 
 ## 3. Penyimpanan
 - **Decision**: Folder per dokumen berisi `doc.json` dan foto asli. Hasil edit tidak disimpan
@@ -125,3 +125,74 @@ Angka ini titik awal; sesuaikan kalau SC-005 tidak tercapai.
 - **Decision** (diubah 2026-12-11): compileSdk 37.2, `platforms/android-37.2`.
 - **Rationale**: Compose UI 1.13.1 (dari BOM 2026.12.00) mensyaratkan minimal 37.1; terbukti saat
   build pertama.
+
+## 14. OCR (1.5)
+- **Decision** (2026-12-12): ML Kit Text Recognition v2, artefak **bundled**
+  `com.google.mlkit:text-recognition` (aksara Latin, sekitar 4 MB per arsitektur menurut dokumentasi
+  Google). **Jangan** pakai `play-services-mlkit-text-recognition`: butuh Google Play Services dan
+  mengunduh model.
+- **Rationale**: lebih akurat untuk foto kamera; berjalan di HP tanpa internet.
+- **Alternatives**: Tesseract (terbuka penuh, kurang akurat untuk foto miring atau buram).
+- **Konsekuensi**: bagian ini kodenya tertutup. Menurut ketentuan ML Kit, foto dan teks tidak dikirim,
+  tetapi library mengirim statistik pemakaian ke Google; di app ini tidak bisa terkirim karena izin
+  `INTERNET` dibuang. Ketentuan itu juga meminta pengguna diberi tahu (README).
+- **Belum terbukti**: OCR tetap jalan dengan `INTERNET` dibuang dan di HP tanpa Google Play Services;
+  komponen dan izin apa yang dibawa library ke manifest. Dicek di tugas pertama OCR.
+
+## 15. Teks halaman (1.5)
+- Teks dibaca dari **hasil render halaman** (sesudah penghapus, sudut, filter, balik, putar), tidak
+  pernah dari foto asli.
+- Disimpan per halaman beserta posisi tiap kata dan sidik edit (sudut, coretan, filter, putaran,
+  balik, tanda tangan). Sidik tidak cocok → teks dianggap tidak ada dan dibaca ulang.
+- PDF bisa dicari: `PdfWriter` menambah lapisan teks tak terlihat (render mode 3) di posisi kata.
+
+## 16. Putar otomatis, judul, data KTP (1.5)
+- **Putar otomatis**: baca gambar kecil, pilih arah dari sudut baris atau jumlah teks terbaca di empat
+  arah. Cara mana yang cukup akurat ditentukan saat dicoba. Ragu → tidak diputar.
+- **Judul**: baris dengan huruf paling besar di sepertiga atas halaman pertama, dipotong 60 huruf.
+  Ragu → nama tanggal dan jam.
+- **Data KTP**: Kotlin biasa; NIK = 16 angka, Nama dan Alamat = teks setelah labelnya.
+
+## 17. Alat PDF (1.5)
+- **Decision**: PdfBox-Android (Apache 2.0) untuk Gabung, Pisah, Kecilkan, dan Tanda tangan, supaya
+  teks asli tetap teks. Ini mengubah penolakan PDFBox di nomor 6, yang hanya soal membuat PDF scan.
+- **Kecilkan**: kompres ulang gambar di dalam PDF; hasil tidak lebih kecil → tidak disimpan.
+- PDF ke Gambar tetap memakai `PdfRenderer`.
+
+## 19. Dokumen tetap ada setelah app dihapus (1.5)
+- **Decision**: simpan dokumen di `Documents/ScanSaku/` dengan izin "Akses semua file" (Android 11 ke
+  atas; `MANAGE_EXTERNAL_STORAGE`) dan, di Android 10, izin penyimpanan dengan
+  `requestLegacyExternalStorage` (jalannya di HP target dicek di T100). Folder dibaca lagi otomatis
+  setelah pasang ulang.
+- **Rationale**: pilihan pemilik (B2). Aturan Play Store yang membatasi izin ini tidak berlaku karena app
+  dipasang lewat APK. Tanpa cloud dan tanpa izin internet.
+- **Alternatives**: SAF pilih folder (tanpa izin luas, tetapi harus dipilih ulang setelah pasang ulang);
+  MediaStore (file tetap ada, tetapi app yang dipasang ulang tidak boleh membacanya); cadangan zip manual
+  (harus diingat pengguna).
+- **Konsekuensi**: app lain berizin sama bisa membaca dokumen; teks OCR dipisah ke penyimpanan privat;
+  `doc.json` diperlakukan tidak dipercaya (`security.md` 15).
+
+## 18. Konversi format (1.5)
+- **DOCX, XLSX, dan PPTX**: baca dan tulis sendiri (ZIP + XML). Apache POI terlalu besar.
+- **Markdown**: `commonmark-java` untuk membaca.
+- **Word/Markdown ke PDF**: gambar teks ke halaman A4 dengan `android.graphics.pdf.PdfDocument`,
+  sehingga teks tetap bisa dicari. Tata letak hanya untuk unsur di FR-055 dan FR-057.
+- **CSV**: UTF-8, pemisah koma atau titik koma dideteksi saat dibaca.
+- **.doc dan .ppt lama**: diubah otomatis ke .docx/.pptx dulu (FR-077). Pustaka belum dipilih; kandidat
+  Apache POI modul scratchpad. Ukuran APK dan jalannya di Android dicek di T099 sebelum dikoding.
+- **PowerPoint**: hanya .pptx untuk diproses (setelah perubahan otomatis di atas). PPT ke PDF menggambar kotak teks dan gambar tiap slide ke halaman dengan
+  `PdfDocument` (ukuran halaman = ukuran slide); PPT ke Word mengambil teks dan gambar per slide;
+  PDF ke PPT menyusun satu gambar halaman (`PdfRenderer`) per slide, ditulis satu per satu ke file hasil (maks 500 halaman), karena PDF ke slide yang bisa
+  diedit tidak bisa dibuat andal tanpa server; Word ke PPT memecah slide di Judul 1.
+
+## 20. Tanda tangan digital (1.5)
+
+Rencana, bukan fakta yang sudah dibuktikan; T111 (uji coba) harus lulus sebelum yang lain dikerjakan.
+
+- **Bentuk tanda tangan**: PDF dengan SubFilter `ETSI.CAdES.detached` (PAdES dasar, B-B), tanda tangan CMS atas hash SHA-256. Tidak ada cap waktu dan pengecekan pencabutan karena app tanpa izin internet.
+- **Pustaka**: PdfBox-Android untuk menyiapkan kamus tanda tangan dan rentang byte; BouncyCastle (`bcprov` dan `bcpkix`) untuk membuat CMS dan membaca rantai. Android tidak membawa pustaka kriptografi yang lengkap, jadi BouncyCastle perlu dibundel; selisih ukuran APK setelah R8 diukur di T111.
+- **Kunci**: sertifikat .p12 dibaca saat impor, kunci masuk Android Keystore. Yang didukung Keystore: RSA dan EC P-256, P-384, P-521; Ed25519 dan kurva brainpool tidak. Impor dengan `DIGEST_SHA256` dan padding `SIGNATURE_PADDING_RSA_PKCS1` untuk RSA, simpan seluruh rantai sertifikat, kunci butuh autentikasi per penggunaan. Penandatangan khusus (`ContentSigner`) membungkus `java.security.Signature` yang dibuka dari Keystore.
+- **Autentikasi**: di Android 10 kunci layar bersama `CryptoObject` tidak bisa dipakai bersamaan; jalur itu diuji terpisah. Kunci menjadi tidak berlaku kalau kunci layar dihapus atau sidik jari berubah; app menjelaskan dan meminta impor ulang.
+- **Urutan**: gambar tanda tangan ditempel dan diratakan dulu, tanda tangan kriptografi terakhir. Perubahan sesudahnya (Gabung, Pisah, Kecilkan, watermark, Kecil/Sedang) merusaknya. Satu penandatanganan menghasilkan satu tanda tangan; kotaknya ada pada gambar terakhir.
+- **Memeriksa**: byte asli berkas dibaca lewat pemilih berkas sistem. "Dari penyimpanan" (FR-072) mengubah PDF jadi dokumen scan sehingga tanda tangannya hilang. Hasil integritas: tidak berubah, berubah, rusak, tidak ada tanda tangan. Penerbit dinilai di HP: rantai dari PDF divalidasi (PKIX, tanpa cek pencabutan dan tanpa mengunduh) terhadap `AndroidCAStore` ditambah akar yang ditambah pengguna (FR-094). Daftar bawaan Android dibuat untuk situs web, bukan khusus tanda tangan dokumen, dan akar penyelenggara Indonesia kemungkinan tidak ada di sana, karena itu pengguna bisa menambah. Cek pencabutan dan cap waktu tidak mungkin tanpa internet. Dibuktikan di T111 dan T115.
+- **Yang dibuktikan T111**: hasil terbuka utuh di Adobe Reader (penerbit tidak dikenal untuk sertifikat uji), diperiksa balik di app, ukuran APK, jalan di Android 10 dan 11 ke atas, PdfBox-Android benar-benar bisa menyiapkan tanda tangan eksternal. Kalau gagal, berhenti dan tanya pemilik.

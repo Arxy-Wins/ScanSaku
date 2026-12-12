@@ -19,7 +19,8 @@ nota. Pemakaian yang paling sering: memindai banyak halaman sekaligus menjadi sa
 ## Product Purpose
 
 Mengubah foto kertas menjadi dokumen yang rapi: tepi terdeteksi otomatis, bisa disesuaikan,
-diberi filter agar terbaca, lalu diekspor ke PDF, DOCX, JPG, atau PNG. Berhasil kalau dokumen
+diberi filter agar terbaca, lalu diekspor ke PDF, DOCX, JPG, atau PNG. Sejak 1.5 teksnya bisa dibaca
+(OCR) dan ada alat konversi file. Berhasil kalau dokumen
 banyak halaman selesai dan terkirim tanpa hambatan.
 
 ## Positioning
@@ -35,8 +36,9 @@ atau bagikan ke app lain.
 ## Capabilities and Constraints
 
 - Android 10 ke atas, tanpa Google Play Services. Kamera dan layar geser sudut dibuat sendiri
-  (CameraX + OpenCV), jadi bisa didesain bebas dan kodenya terbuka penuh. App meminta izin kamera.
-- Tanpa OCR, tanpa cloud.
+  (CameraX + OpenCV), jadi bisa didesain bebas. Kode app terbuka; pembaca teks (ML Kit, 1.5) tertutup.
+  App meminta izin kamera.
+- OCR dan konversi di HP, tanpa cloud.
 - Teks tampilan berbahasa Indonesia (bawaan) dan Inggris.
 - Nama app: ScanSaku.
 - Lisensi: PolyForm Noncommercial 1.0.0 (file `LICENSE`): bebas dipakai dan diubah, dilarang untuk
@@ -44,7 +46,7 @@ atau bagikan ke app lain.
 
 ## Evidence on Hand
 
-Logo ada di `specs/001-doc-scanner/contracts/logo/`. Belum ada kode, tangkapan layar, atau pengguna. Jangan mengarang testimoni atau angka.
+Logo ada di `specs/001-doc-scanner/contracts/logo/`. Versi 1.0 sudah dirilis. Jangan mengarang testimoni atau angka.
 
 ## Product Principles
 

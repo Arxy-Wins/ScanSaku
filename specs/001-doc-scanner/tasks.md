@@ -140,7 +140,7 @@ Berlaku di semua tugas: log tidak mencatat isi dokumen, nama dokumen, atau path 
 - [ ] T057 Periksa TalkBack, ukuran huruf sistem terbesar, dan area sentuh 48dp di semua layar `SRC/ui/`
 - [X] T058 Siapkan kunci tanda tangan di luar repo dan `signingConfig` release di `app/build.gradle.kts` yang membaca `keystore.properties` (ingatkan pengguna mencadangkan kunci dan passwordnya); jalankan `./gradlew testDebugUnitTest assembleRelease`; periksa manifest gabungan: tanpa izin `INTERNET`, komponen `exported` sesuai `security.md` 3.3; periksa kode tidak mencatat data dokumen ke log; salin APK ke `dist/scansaku.apk`
 - [ ] T059 Minta pengguna uji semua langkah `quickstart.md`, termasuk mode pesawat dan waktu ekspor 10 halaman
-- [ ] T060 Tulis `README.md`: cara build dan pasang APK, termasuk membuat dan mencadangkan kunci tanda tangan
+- [x] T060 Tulis `README.md`: cara build dan pasang APK, termasuk membuat dan mencadangkan kunci tanda tangan
 
 ## Dependencies
 
@@ -168,3 +168,105 @@ phase hasilkan APK.
 - [ ] T066 Pemilik mencoba tanda tangan lebih dari satu di HP
 - [X] T067 Tombol kembali dan tambah foto (FR-044)
 - [ ] T068 Pemilik mencoba tombol kembali di HP
+
+## Versi 1.5: OCR dan tab Alat
+
+`SRC` dan `TEST` sama seperti di atas. Setiap akhir phase hasilkan APK. Tetap lokal, tidak di-push
+sampai pemilik minta.
+
+### Phase 12: Desain
+
+- [x] T069 Gambar di canvas layar yang belum ada (daftar di `contracts/ui.md` "Belum didesain"), perbaiki papan Pengaturan bahasa Inggris jadi empat tab, ganti "Scan" di tab File jadi "Tambah file", minta persetujuan pemilik, lalu tulis teksnya di `contracts/ui.md`
+
+### Phase 13: Dasar
+
+- [ ] T070 Pasang `com.google.mlkit:text-recognition` (bundled); buktikan baca teks jalan dalam mode pesawat dan tanpa Google Play Services; periksa manifest gabungan (tanpa `INTERNET`, tidak ada komponen `exported="true"` baru, catat izin dan service yang ditambahkan) dan selisih ukuran APK. Izin selain `CAMERA` dibuang dengan `tools:node="remove"` kalau OCR tetap jalan; kalau tidak bisa, tulis di `security.md` beserta alasannya. Kalau OCR gagal, berhenti dan tanya pemilik — SEBAGIAN: dependensi terpasang, build OK, manifest gabungan hanya menambah komponen ML Kit (tanpa izin baru, tanpa `exported="true"`), APK 70,8 MB → 85,5 MB; BELUM dibuktikan di HP (mode pesawat, tanpa Play Services)
+- [x] T071 Menu bawah empat tab; tab File "Tambah file" + "Buat folder", layar pertama satu tombol "Tambah file"; di `SRC/ui/common/ImportSheet.kt` ganti judul dan pilihan jadi "Tambah file": "Scan", "Dari galeri", "Dari penyimpanan" (Indonesia dan Inggris), hapus varian tanpa kamera; layar izin kamera ditolak dapat tombol "Galeri" di samping "Impor file saja"; versi 1.5 di `app/build.gradle.kts` (`versionName`, naikkan `versionCode`) — build dan tes JVM lulus; layar belum dilihat di HP
+
+### Phase 14: User Story 10 - Salin teks (P1)
+
+- [x] T072 [US10] Tes `TEST/ocr/PageTextStoreTest.kt`: simpan dan baca; sidik edit berubah saat sudut, coretan, filter, putaran, balik, atau tanda tangan berubah, dan teks lama tidak dikembalikan; hapus halaman menghapus teksnya
+- [x] T073 [US10] Implementasi `SRC/ocr/PageTextStore.kt` dan `SRC/ocr/TextReader.kt` (baca dari hasil `PageRenderer`, antrean di belakang layar, termasuk dokumen lama) sampai T072 lulus; ikuti `security.md` aturan 11 — tes JVM lulus; baca teks lewat ML Kit belum dicoba di HP
+- [ ] T074 [US10] Pilih teks langsung di halaman besar (`SRC/ui/text/`, dipakai `EditScreen.kt`): tahan kata, pegangan geser, "Salin"/"Pilih semua"/"Bagikan", aksi TalkBack, keadaan kosong dan sedang membaca
+- [ ] T075 [US10] Tes lalu implementasi `SRC/ocr/KtpParser.kt` (NIK 16 angka, Nama, Alamat; data contoh karangan, bukan KTP asli) dan tampilannya; salinan ditandai sensitif (`security.md` aturan 12) — SEBAGIAN: `KtpParser.kt` dan tesnya selesai; tampilan "Data kartu" belum
+
+### Phase 15: User Story 11 - Alat dasar (P1)
+
+- [x] T076 [US11] Tes `TEST/data/FileItemRepositoryTest.kt`: buat, ganti nama, pindah folder, hapus; gagal tidak meninggalkan sisa; hapus folder tidak menghapus file
+- [ ] T077 [US11] Implementasi `SRC/data/FileItemRepository.kt` dan tampilkan file hasil di tab File, folder, dan pencarian; berbagi mengikuti `security.md` aturan 13; "Dari penyimpanan" juga menerima Word, Excel, PowerPoint, CSV, dan Markdown dan menyalinnya jadi FileItem (FR-072, `security.md` aturan 14; tes dulu) — SEBAGIAN: `FileItemRepository.kt` dan tesnya selesai; tampilan di tab File, folder, pencarian, berbagi, dan "Dari penyimpanan" belum
+- [ ] T078 [US11] `SRC/ui/tools/ToolsScreen.kt` dan alur bersama: pilih file (satu atau banyak, maks 50, "+ Tambah file", hapus per baris) → nama hasil (hanya satu file) → proses satu per satu dengan "Mengubah n dari m" dan Batal → hasil dengan jumlah berhasil dan daftar gagal (FR-046, FR-095); antrean dan nama bentrok diuji JVM dulu
+- [ ] T079 [P] [US11] Foto ke PDF dan PDF ke Gambar di `SRC/convert/`; tes JVM dulu untuk urutan dan nama file
+- [x] T080 [US11] Tes `TEST/convert/XlsxTest.kt` (banyak sheet, hasil rumus, tanggal, nol di depan, tolak zip bomb dan `DOCTYPE`; `security.md` aturan 9), lalu `SRC/convert/Xlsx.kt` dan `Csv.kt` — tes JVM lulus
+
+### Phase 16: User Story 13 - Cari isi, PDF bisa dicari (P2)
+
+- [x] T081 [US13] Tes lalu implementasi pencarian nama + isi di `SRC/data/` — tes JVM lulus; layar belum dilihat di HP
+- [x] T082 [US13] Tes di `TEST/export/PdfWriterTest.kt` untuk lapisan teks tak terlihat, lalu implementasi; tanpa teks hasilnya sama seperti 1.0 — tes JVM lulus; PDF belum dibuka di aplikasi PDF lain (uji bukti teks bisa dicari, quickstart)
+
+### Phase 17: User Story 14 - Word teks, nama, putar (P2)
+
+- [x] T083 [P] [US14] Word "Teks" di `SRC/export/DocxWriter.kt` (tes dulu) dan pilihannya di `ShareSheet.kt` — tes JVM lulus; pilihan di lembar Bagikan belum dilihat di HP
+- [x] T084 [P] [US14] `SRC/ocr/TitleGuess.kt` (tes dulu) dan `nameIsDefault` di model; nama buatan pengguna tidak pernah diganti — tes JVM lulus; nama otomatis dipasang di HomeViewModel, belum dilihat di HP
+- [ ] T085 [P] [US14] `SRC/ocr/Orientation.kt`: putar otomatis setelah foto diambil; ragu berarti tidak diputar
+
+### Phase 18: User Story 12 - Alat PDF (P2)
+
+- [ ] T086 [US12] Pasang PdfBox-Android dan siapkan tes di perangkat (`app/src/androidTest/`, jalan di emulator atau HP); tes lalu implementasi Gabung dan Pisah di `SRC/convert/PdfTools.kt` (teks tetap ada)
+- [ ] T087 [US12] Tes di `androidTest` lalu implementasi Kecilkan PDF (teks tetap ada; tidak menyimpan kalau tidak lebih kecil); jadi bagian "Kecilkan file" (T108, T109)
+- [ ] T088 [US12] Tes di `androidTest` lalu implementasi Tanda tangan di PDF (teks tetap ada), pakai ulang layar gambar dan layar tempel `SignatureScreen.kt` sehingga lebih dari satu tanda tangan bisa ditempel per halaman (FR-054, FR-043)
+
+### Phase 19: User Story 15 - Word dan Markdown (P3)
+
+- [x] T089 [US15] Tes lalu implementasi pembaca DOCX `SRC/convert/DocxReader.kt` dengan batas di `security.md` aturan 9; tes JVM — tes JVM lulus (pembaca Word: judul, tebal, miring, daftar, tabel, gambar, kode; batas rule 9)
+- [x] T090 [US15] Tes JVM lalu implementasi Word ke Markdown dan Markdown ke Word (commonmark); `security.md` aturan 10 — tes JVM lulus (Word ke Markdown dan Markdown ke Word); layar alat belum ada (T078)
+- [ ] T091 [US15] Word ke PDF dan Markdown ke PDF di `SRC/convert/DocumentToPdf.kt`: tes JVM untuk susunan isi, tes `androidTest` untuk PDF hasilnya; `security.md` aturan 10
+
+### Phase 19b: User Story 16 - PowerPoint (P3)
+
+Nomor T095 sampai T099 dikerjakan sebelum Phase 20 (nomor lama tidak digeser).
+
+- [ ] T095 [US16] Tes JVM lalu implementasi pembaca dan penulis PPTX `SRC/convert/PptxReader.kt` dan `PptxWriter.kt` dengan batas `security.md` aturan 9; file .ppt dan .doc lama lewat T099 (FR-077)
+- [ ] T096 [US16] Tes JVM lalu implementasi PPT ke Word (FR-075) dan Word ke PPT (FR-076)
+- [ ] T097 [US16] Tes `androidTest` lalu implementasi PPT ke PDF (FR-073) di `SRC/convert/DocumentToPdf.kt`
+- [ ] T098 [US16] Tes `androidTest` lalu implementasi PDF ke PPT (FR-074, maks 500 halaman, tulis per halaman) dengan `PdfRenderer`
+- [ ] T099 [US16] Kerjakan sebelum T095: cek pustaka untuk membaca .doc dan .ppt lama (ukuran APK, jalan di Android, teks dan gambar terbaca), lalu implementasi pengubah otomatis ke .docx/.pptx (FR-077); kalau terlalu berat, kabari pemilik
+
+### Phase 19c: User Story 17 - Dokumen tetap ada setelah app dihapus (P2)
+
+Dikerjakan sebelum Phase 20, dan T101 sampai T104 sebelum fitur 1.5 lain yang menulis dokumen.
+
+- [ ] T100 [US17] Manifest: izin `MANAGE_EXTERNAL_STORAGE`, `READ_EXTERNAL_STORAGE` dan `WRITE_EXTERNAL_STORAGE` (maxSdk 29), `requestLegacyExternalStorage`; periksa manifest gabungan (tanpa `INTERNET`); buktikan di HP Android 10 dan 11+ bahwa folder `Documents/ScanSaku` terbaca setelah app dihapus dan dipasang lagi (`research.md` 19)
+- [ ] T101 [US17] Tes JVM lalu pindahkan akar penyimpanan `SRC/data/` ke `Documents/ScanSaku`; teks OCR ke `files/ocr/`; `doc.json`, `folders.json`, `item.json` diperiksa dan dibatasi (`security.md` 15)
+- [ ] T102 [US17] Tes lalu implementasi pemindahan dokumen 1.0 dari `files/` ke folder baru (FR-080), salinan lama dihapus hanya setelah salinan baru terbukti utuh
+- [ ] T103 [US17] Layar izin penyimpanan dan layar proses pindah di `SRC/ui/storage/`; baris "Penyimpanan dokumen" di `SettingsScreen.kt` (FR-079, FR-081)
+- [ ] T104 [US17] Tes `androidTest`: pasang ulang (hapus lalu pasang) membaca dokumen, folder, dan file hasil; teks OCR dibaca ulang
+
+- [x] T105 [US17] Baris "Cek pembaruan" di `SettingsScreen.kt`: `ACTION_VIEW` ke `https://github.com/Arxy-Wins/ScanSaku/releases/latest`, versi diambil dari `BuildConfig.VERSION_NAME` (FR-082, `security.md` 16) — build OK; baris dan browser belum dicoba di HP
+
+- [x] T106 [US17] Pengingat sebulan sekali di `SRC/ui/home/HomeScreen.kt`: dialog di tengah layar (FR-083); tanggal terakhir muncul di `SRC/data/Settings.kt`; tes JVM untuk aturan 30 hari — tes JVM aturan 30 hari lulus; dialog belum dilihat di HP
+
+### Phase 19c: Alat baru dan Tab Alat (disetujui 2026-12-12)
+
+- [ ] T107 [US11] Tes JVM lalu implementasi Ubah gambar JPG, PNG, HEIC saling ubah di `SRC/convert/` (FR-084): ukuran piksel tetap, arah foto diterapkan, tanpa EXIF, bagian transparan jadi putih saat ke JPG atau HEIC, file asal tidak berubah; membuat HEIC lewat `androidx.heifwriter` hanya kalau HP punya pengode, kalau tidak pilihan nonaktif
+- [ ] T108 [US12] Tes lalu implementasi Kecilkan gambar (JPG, PNG; FR-053): PNG tetap PNG dan bagian transparan tetap; tidak membuat file kalau tidak lebih kecil; saran "Ubah ke JPG" hanya untuk PNG tanpa bagian transparan
+- [ ] T109 [US12] Tes JVM lalu implementasi Kecilkan Word (.docx) dan PowerPoint (.pptx): kecilkan hanya gambar di dalam zip, teks dan susunan tidak berubah; batas zip dan `DOCTYPE` di `security.md` aturan 9
+- [ ] T110 [US11] `SRC/ui/tools/ToolsScreen.kt`: kolom "Cari alat" (filter nama alat dan format file: "heic", "jpg", "excel"; tile Ubah gambar bersubjudul "JPG · PNG · HEIC"), enam kelompok (FR-045), keadaan tanpa hasil; tes untuk filter ("excel" menampilkan dua alat)
+
+### Phase 19d: Tanda tangan digital (US18, disetujui 2026-12-12; desain menyusul)
+
+- [ ] T111 [US18] Uji coba, harus lulus dulu (kalau gagal, berhenti dan tanya pemilik): tandatangani PDF dengan PdfBox-Android dan BouncyCastle memakai kunci Keystore lewat `ContentSigner` yang membungkus `java.security.Signature` (SHA-256, RSA PKCS#1, rantai disimpan); buka hasilnya di Adobe Reader; periksa balik di app; ukur selisih APK setelah R8; coba di Android 10 dan 11 ke atas, termasuk jalur autentikasi Android 10
+- [ ] T112 [US18] Manifest: tambah `USE_BIOMETRIC`; periksa manifest gabungan (tanpa `INTERNET`); catat izin dan layanan yang ikut dari BouncyCastle
+- [ ] T113 [US18] Tes lalu implementasi impor sertifikat (FR-086, FR-087, FR-088): pemilih berkas, sandi `CharArray` dihapus, kunci ke Keystore tidak bisa diekspor, pesan untuk tiap kegagalan (sandi salah, tanpa kunci layar, kunci tidak berlaku, jenis kunci tidak didukung, kedaluwarsa, tanpa kunci pribadi), lihat dan hapus sertifikat (di dalam alat dan dari baris "Tanda tangan digital" di Pengaturan), keadaan "Kedaluwarsa"
+- [ ] T114 [US18] Tes `androidTest` lalu implementasi menandatangani (FR-085, FR-089): ratakan gambar tanda tangan dulu, tanda tangan kriptografi terakhir, teks tetap bisa dicari (FR-071), file asal tidak berubah
+- [ ] T115 [US18] Tes JVM dengan PDF contoh (utuh, diubah satu karakter, rusak, tanpa tanda tangan; penerbit dikenal dan belum dikenal) lalu implementasi Periksa tanda tangan (FR-091, FR-092): baca byte asli lewat pemilih berkas, batas ukuran dan jumlah objek, validasi rantai tanpa cek pencabutan dan tanpa mengunduh (`security.md` aturan 17); layar proses "Memeriksa…"
+- [ ] T116 [US18] Deteksi PDF bertanda tangan dan pasang peringatan di Gabung, Pisah, Kecilkan, tanda tangan lagi, watermark, dan Kecil/Sedang (FR-090); tes bahwa Bagikan dan Simpan ke Download mengirim byte yang sama
+- [ ] T117 [US18] Layar dan teks Indonesia + Inggris di `SRC/ui/tools/`, setelah papan canvas disetujui dan `contracts/ui.md` ditulis; kelompok "Tanda tangan" di Tab Alat (FR-045)
+- [ ] T119 [US18] Tes lalu implementasi Penerbit tepercaya (FR-094): impor .cer lewat pemilih berkas dengan konfirmasi sidik jari, daftar, hapus; tes rantai (akar dikenal, akar tidak dikenal, rantai putus)
+- [ ] T118 [US18] Periksa `security.md` aturan 17 pada kode jadi (sandi, log, ekspor kunci, izin) sebelum `/security-audit`
+- [ ] T120 [US11] Di HP: buktikan HEIC terbaca (ImageDecoder) di Android 10 dan 11 ke atas, HEIC dari galeri dan penyimpanan bisa di-scan, dan pembuatan HEIC (`heifwriter`) jalan atau pilihannya nonaktif di HP tanpa pengode; kalau pembuatan HEIC tidak bisa dijamin, tanya pemilik (FR-084)
+
+### Phase 20: Rilis 1.5
+
+- [ ] T092 Periksa TalkBack dan teks Indonesia + Inggris di layar baru
+- [ ] T093 Perbarui `README.md`: fitur baru; ML Kit tertutup dan membawa kode statistik Google yang tidak bisa mengirim karena app tanpa izin internet
+- [ ] T094 Build release, periksa manifest gabungan, minta pemilik uji quickstart 26–51 dan pembaruan dari 1.0

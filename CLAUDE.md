@@ -1,7 +1,8 @@
 # ScanSaku
 
 App Android pribadi mirip CamScanner: scan kertas, deteksi tepi otomatis (bisa digeser),
-ekspor PDF / DOCX / JPG / PNG. Dipasang lewat APK. Tanpa OCR, tanpa server.
+ekspor PDF / DOCX / JPG / PNG. Versi 1.5 menambah OCR dan tab Alat (konversi file).
+Dipasang lewat APK. Tanpa server.
 
 ## Baca sesuai kebutuhan
 
@@ -17,6 +18,7 @@ ekspor PDF / DOCX / JPG / PNG. Dipasang lewat APK. Tanpa OCR, tanpa server.
 ## Arah teknis (rinciannya di plan.md)
 
 - Kotlin + Jetpack Compose, CameraX + OpenCV, sepenuhnya offline (tanpa izin internet).
+- 1.5: ML Kit bundled (OCR), PdfBox-Android, commonmark.
 - Lingkungan WSL2: JDK 17 di `~/.local/jdk-17`, Android SDK di `~/Android/Sdk`
   (platform 36, build-tools 36.0.0). Variabel `JAVA_HOME` dan `ANDROID_HOME` ada di `~/.bashrc`.
 
