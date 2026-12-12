@@ -53,6 +53,11 @@ data class Page(
     /** The first signature. It has its own field so documents saved earlier still open. */
     val signature: Signature? = null,
     val moreSignatures: List<Signature> = emptyList(),
+    /**
+     * False for a page made in 1.5 that still waits for its automatic upright check (FR-067). Pages
+     * saved earlier have no such field and count as checked, so they are never turned on their own.
+     */
+    val orientationChecked: Boolean = true,
 ) {
     init {
         require(rotation in setOf(0, 90, 180, 270)) { "Rotation must be 0, 90, 180, or 270" }

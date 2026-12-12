@@ -17,7 +17,9 @@ import id.pribadi.scansaku.data.libraryEntries
 import id.pribadi.scansaku.data.FolderRepository
 import id.pribadi.scansaku.data.Page
 import id.pribadi.scansaku.data.matchesSearch
+import id.pribadi.scansaku.ocr.MlKitOrientationProbe
 import id.pribadi.scansaku.ocr.MlKitPageReader
+import id.pribadi.scansaku.ocr.OrientationFixer
 import id.pribadi.scansaku.ocr.PageTextStore
 import id.pribadi.scansaku.ocr.TextReader
 import id.pribadi.scansaku.ocr.TitleGuess
@@ -35,6 +37,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     private val repository =
         DocumentRepository(application.filesDir, thumbnails = thumbnails.directory, texts = pageTexts)
     private val textReader = TextReader(pageTexts, MlKitPageReader())
+    private val orientation = OrientationFixer(MlKitOrientationProbe())
 
     /** Null until the first read has finished. */
     var documents by mutableStateOf<List<Document>?>(null)
@@ -106,8 +109,14 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     /** Reads the text of pages that need it, quietly in the background (also documents from before 1.5). */
-    private fun readText(list: List<Document>) {
+    private fun readText(fresh: List<Document>) {
         viewModelScope.launch(Dispatchers.Default) {
+            // New pages are first made upright if their text lies on its side or upside down (FR-067).
+            val list = fresh.map { turnPages(it) }
+            if (list != fresh) {
+                val byId = list.associateBy { it.id }
+                withContext(Dispatchers.Main) { documents = documents?.map { byId[it.id] ?: it } }
+            }
             textReader.readAll(list, ::fileOf)
             // A document still carrying its date name gets the title of its first page (FR-066).
             val renamed = list.filter { it.nameIsDefault }.mapNotNull { document ->
@@ -125,6 +134,19 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                     documents = documents?.map { byId[it.id] ?: it }
                 }
             }
+        }
+    }
+
+    /** [document] with its unchecked pages turned upright where the text says so; saved when something changed. */
+    private suspend fun turnPages(document: Document): Document {
+        if (document.pages.all { it.orientationChecked }) return document
+        val fixed = document.pages.map { orientation.fix(it, fileOf(document.id)) }
+        val changed = fixed.filterIndexed { index, page -> page != document.pages[index] }
+        if (changed.isEmpty()) return document
+        return try {
+            withContext(Dispatchers.IO) { repository.updatePages(document.id, changed) }
+        } catch (_: IOException) {
+            document
         }
     }
 

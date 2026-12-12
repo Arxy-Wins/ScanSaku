@@ -73,7 +73,7 @@ class FileImporter(private val context: Context) {
         /** A new page showing all of its picture. The corners can still be changed later. */
         fun wholePage(): Pair<Page, Side> {
             val side = Side(UUID.randomUUID().toString(), WHOLE_IMAGE)
-            return Page(UUID.randomUUID().toString(), listOf(side)) to side
+            return Page(UUID.randomUUID().toString(), listOf(side), orientationChecked = false) to side
         }
     }
 }

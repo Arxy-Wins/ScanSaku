@@ -206,7 +206,7 @@ class ScanViewModel(application: Application) : AndroidViewModel(application) {
             current.addCardSide(side, retakeIndex, UUID.randomUUID().toString())
         } else {
             val position = (retakeIndex ?: current.pages.size).coerceIn(0, current.pages.size)
-            val page = Page(UUID.randomUUID().toString(), listOf(side))
+            val page = Page(UUID.randomUUID().toString(), listOf(side), orientationChecked = false)
             current.copy(pages = current.pages.toMutableList().also { it.add(position, page) })
         }
         val saved = store(updated)
