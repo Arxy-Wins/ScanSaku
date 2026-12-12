@@ -106,7 +106,7 @@
     <string name="error_image">Gambar ini tidak bisa dibuka. Mungkin rusak.</string>
     <string name="error_image_too_large">Gambar ini terlalu besar (lebih dari 100 megapiksel).</string>
     <string name="error_pdf">PDF ini tidak bisa dibuka. Mungkin rusak atau berpassword.</string>
-    <string name="error_pdf_too_long">PDF ini lebih dari 100 halaman.</string>
+    <string name="error_pdf_too_long">PDF ini lebih dari 500 halaman.</string>
     <string name="error_import">Gagal mengimpor. Periksa ruang penyimpanan, lalu coba lagi.</string>
     <string name="home_empty_text">Foto kertasmu, tepinya dideteksi otomatis. Semua tersimpan hanya di HP ini.</string>
     <string name="camera_denied_text">Izinkan kamera untuk memfoto dokumen. Foto tidak dikirim ke mana pun.</string>

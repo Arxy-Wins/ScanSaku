@@ -107,7 +107,7 @@
     <string name="error_image">This image cannot be opened. It may be damaged.</string>
     <string name="error_image_too_large">This image is too large (over 100 megapixels).</string>
     <string name="error_pdf">This PDF cannot be opened. It may be damaged or have a password.</string>
-    <string name="error_pdf_too_long">This PDF has more than 100 pages.</string>
+    <string name="error_pdf_too_long">This PDF has more than 500 pages.</string>
     <string name="error_import">Could not import. Check your storage, then try again.</string>
     <string name="home_empty_text">Photograph your paper and the edges are found for you. Everything stays on this phone.</string>
     <string name="camera_denied_text">Allow the camera to photograph documents. Photos are not sent anywhere.</string>

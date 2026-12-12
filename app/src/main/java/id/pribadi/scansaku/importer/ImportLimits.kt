@@ -11,7 +11,7 @@ object ImportLimits {
     private const val POINTS_PER_INCH = 72f
     private const val MAXIMUM_LONG_SIDE = 4000
 
-    const val MAXIMUM_PDF_PAGES = 100
+    const val MAXIMUM_PDF_PAGES = 500
 
     fun imageTooLarge(width: Int, height: Int): Boolean = width.toLong() * height > MAXIMUM_PIXELS
 

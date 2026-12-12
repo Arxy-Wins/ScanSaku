@@ -43,7 +43,7 @@ Disetujui 2026-12-11 dan sudah masuk `tasks.md`: aturan 1–2 (T024), 3 (T005, T
    `MainActivity` yang tidak diekspor.
 4. **File impor tidak dipercaya**: batasi ukuran piksel saat memuat gambar dan jumlah serta ukuran
    halaman PDF, supaya file aneh tidak membuat app kehabisan memori. File rusak menampilkan pesan,
-   tidak membuat app mati. Batas: gambar maks 100 megapiksel; PDF maks 100 halaman, sisi panjang
+   tidak membuat app mati. Batas: gambar maks 100 megapiksel; PDF maks 500 halaman, sisi panjang
    tiap halaman maks 4000 px.
 5. **Metadata**: file hasil ekspor tidak membawa EXIF (lokasi, tipe HP) dari foto asli.
 6. **Nama file**: karakter terlarang diganti (sudah di `contracts/export-files.md`); nama dokumen

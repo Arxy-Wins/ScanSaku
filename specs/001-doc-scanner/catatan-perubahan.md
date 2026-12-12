@@ -817,3 +817,10 @@ izin baru; hanya urutan, teks, dan satu tombol.
   bisa diperiksa di app dan di pembaca PDF. Bisa ditambah nanti.
 - **Tanda tangan kedua (FR-093)**: tanda tangan lama dibuang (bidangnya dihapus) sebelum menandatangani; ini belum bisa diuji di JVM
   (PdfBox-Android butuh sumber daya Android untuk membuka form) dan masuk daftar uji di HP.
+
+## 2026-12-13: batas halaman PDF saat impor jadi 500
+
+**Alasan**: permintaan pemilik setelah mencoba app di HP: batas impor PDF ke dokumen harus 500 halaman, bukan 100, sama dengan alat PDF lain.
+
+- Batas impor PDF ke dokumen: 500 halaman (menggantikan 100 di catatan batas impor dan `security.md` aturan 3).
+- Satu halaman tetap dirender satu per satu dan langsung disimpan sebagai berkas, jadi memori tidak naik menurut jumlah halaman; ini perlu diuji di HP dengan PDF besar.
