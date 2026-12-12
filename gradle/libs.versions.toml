@@ -12,6 +12,7 @@ opencv = "5.1.0"
 junit = "4.13.2"
 mlkitText = "16.0.1"
 commonmark = "0.33.0"
+heifwriter = "1.0.0"
 
 [libraries]
 compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
@@ -31,6 +32,7 @@ camera-view = { module = "androidx.camera:camera-view", version.ref = "camerax" 
 opencv = { module = "org.opencv:opencv", version.ref = "opencv" }
 mlkit-text = { module = "com.google.mlkit:text-recognition", version.ref = "mlkitText" }
 commonmark = { module = "org.commonmark:commonmark", version.ref = "commonmark" }
+heifwriter = { module = "androidx.heifwriter:heifwriter", version.ref = "heifwriter" }
 commonmark-tables = { module = "org.commonmark:commonmark-ext-gfm-tables", version.ref = "commonmark" }
 junit = { module = "junit:junit", version.ref = "junit" }
 

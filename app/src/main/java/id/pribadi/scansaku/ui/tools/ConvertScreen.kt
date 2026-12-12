@@ -29,6 +29,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -117,12 +120,21 @@ private fun PickStep(model: ConvertViewModel, conversion: id.pribadi.scansaku.co
             if (conversion.formats.size > 1) {
                 Text(stringResource(R.string.convert_to), fontWeight = FontWeight.Bold)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    conversion.formats.forEach { f ->
-                        val chosen = f == model.chosenFormat
-                        val modifier = Modifier.weight(1f)
-                        if (chosen) PrimaryButton(f.uppercase(), { model.format = f }, modifier)
+                    model.formatsShown.forEach { f ->
+                        val off = f in model.unavailableFormats
+                        val modifier = Modifier.weight(1f).alpha(if (off) 0.55f else 1f)
+                        if (off) {
+                            val reason = stringResource(R.string.convert_format_unavailable, f.uppercase())
+                            SecondaryButton(f.uppercase(), {}, modifier.semantics { disabled(); stateDescription = reason })
+                        } else if (f == model.chosenFormat) PrimaryButton(f.uppercase(), { model.format = f }, modifier)
                         else SecondaryButton(f.uppercase(), { model.format = f }, modifier)
                     }
+                }
+                model.unavailableFormats.forEach {
+                    Text(stringResource(R.string.convert_format_unavailable, it.uppercase()), style = MaterialTheme.typography.bodySmall)
+                }
+                if (model.formatsShown.any { it == "heic" } || rows.any { it.name.lowercase().let { n -> n.endsWith(".heic") || n.endsWith(".heif") } }) {
+                    Text(stringResource(R.string.convert_heic_explain), style = MaterialTheme.typography.bodySmall)
                 }
             }
             if (single != null || merged) {

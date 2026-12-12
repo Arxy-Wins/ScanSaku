@@ -108,3 +108,72 @@ object PdfImages {
     /** About 200 dpi: a PDF page is 72 points per inch. */
     private const val PAGE_SCALE = 200f / 72f
 }
+
+/** Whether this phone can create HEIC: it needs a hardware HEVC encoder (FR-084). Reading HEIC does not need one. */
+object HeicSupport {
+    val canCreate: Boolean by lazy {
+        android.media.MediaCodecList(android.media.MediaCodecList.REGULAR_CODECS).codecInfos.any { info ->
+            info.isEncoder && info.isHardwareAccelerated && info.supportedTypes.any { it.equals("video/hevc", ignoreCase = true) }
+        }
+    }
+}
+
+/** Ubah gambar (FR-084): JPG, PNG and HEIC into each other. The result carries no EXIF or location. */
+object ImageConvert {
+    val ACCEPTS = setOf("jpg", "jpeg", "png", "heic", "heif")
+    val FORMATS = listOf("jpg", "png", "heic")
+
+    /** "jpeg" is a jpg and "heif" a heic. */
+    fun kind(extension: String): String = when (extension.lowercase()) {
+        "jpeg" -> "jpg"
+        "heif" -> "heic"
+        else -> extension.lowercase()
+    }
+
+    fun converter(format: String) = FileConverter { input, stem, outDir ->
+        // The input keeps its extension, so a file already in the target format is left alone.
+        if (kind(input.extension) == format) return@FileConverter emptyList()
+        if (format == "heic" && !HeicSupport.canCreate) throw BatchFailure(FailReason.OTHER, "No HEIC encoder")
+        // Orientation is applied by the decoder and the result is encoded fresh: no EXIF, no location.
+        val bitmap = if (format == "png") decodeKeepingAlpha(input) else PhotoPdf.decode(input)
+        try {
+            val out = File(outDir, "image.$format")
+            when (format) {
+                "png" -> out.outputStream().buffered().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+                "jpg" -> out.outputStream().buffered().use { bitmap.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, it) }
+                else -> writeHeic(bitmap, out)
+            }
+            listOf(ConvertedFile(stem, format, out))
+        } finally {
+            bitmap.recycle()
+        }
+    }
+
+    private fun decodeKeepingAlpha(file: File): Bitmap = try {
+        ImageDecoder.decodeBitmap(ImageDecoder.createSource(file)) { decoder, info, _ ->
+            decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+            val longest = maxOf(info.size.width, info.size.height)
+            if (longest > MAX_SIDE) {
+                val scale = MAX_SIDE.toFloat() / longest
+                decoder.setTargetSize((info.size.width * scale).toInt().coerceAtLeast(1), (info.size.height * scale).toInt().coerceAtLeast(1))
+            }
+        }
+    } catch (e: ImageDecoder.DecodeException) {
+        throw BatchFailure(FailReason.UNREADABLE, e.message)
+    }
+
+    private fun writeHeic(bitmap: Bitmap, out: File) {
+        val writer = androidx.heifwriter.HeifWriter.Builder(
+            out.absolutePath, bitmap.width, bitmap.height, androidx.heifwriter.HeifWriter.INPUT_MODE_BITMAP,
+        ).setQuality(JPEG_QUALITY).build()
+        try {
+            writer.start()
+            writer.addBitmap(bitmap)
+            writer.stop(HEIC_TIMEOUT_MS)
+        } finally {
+            writer.close()
+        }
+    }
+
+    private const val HEIC_TIMEOUT_MS = 20_000L
+}

@@ -297,4 +297,6 @@
     <string name="convert_to">Convert to</string>
     <string name="convert_move_up">Move %1$s up</string>
     <string name="convert_move_down">Move %1$s down</string>
+    <string name="convert_format_unavailable">This phone cannot create %1$s yet.</string>
+    <string name="convert_heic_explain">HEIC: the newer phone photo format. Small, but not every app and computer can open it. JPG is the safest to share.</string>
 </resources>

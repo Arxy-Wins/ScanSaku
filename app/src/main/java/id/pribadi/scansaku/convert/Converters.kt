@@ -29,6 +29,8 @@ class Conversion(
     val formats: List<String>,
     val make: (format: String) -> FileConverter,
     val merge: MergeConverter? = null,
+    /** Formats this phone cannot make right now; the screen shows them disabled with a reason. */
+    val unavailable: () -> Set<String> = { emptySet() },
 ) {
     constructor(accepts: Set<String>, format: String, converter: FileConverter) :
         this(accepts, listOf(format), { converter })
@@ -77,6 +79,10 @@ object Converters {
         id.pribadi.scansaku.ui.tools.Tool.MD_TO_WORD to Conversion(setOf("md", "txt"), "docx", markdownToWord),
         id.pribadi.scansaku.ui.tools.Tool.PHOTO_TO_PDF to Conversion(
             PhotoPdf.ACCEPTS, listOf("pdf"), { PhotoPdf.single }, PhotoPdf.merge,
+        ),
+        id.pribadi.scansaku.ui.tools.Tool.CONVERT_IMAGE to Conversion(
+            ImageConvert.ACCEPTS, ImageConvert.FORMATS, { ImageConvert.converter(it) },
+            unavailable = { if (HeicSupport.canCreate) emptySet() else setOf("heic") },
         ),
         id.pribadi.scansaku.ui.tools.Tool.PDF_TO_IMAGES to Conversion(
             setOf("pdf"), listOf("jpg", "png"), { PdfImages.converter(it) },

@@ -105,10 +105,28 @@ class ConvertViewModel(application: Application) : AndroidViewModel(application)
         rows = list.items
     }
 
-    /** The result format chosen when the tool offers more than one (PDF ke Gambar: JPG or PNG). */
+    /** The result format picked by the user, if any; see [chosenFormat] for what is really used. */
     var format by mutableStateOf("")
 
-    val chosenFormat get() = format.takeIf { it in (conversion?.formats ?: emptyList()) } ?: conversion?.outputExtension.orEmpty()
+    /**
+     * The formats offered for the files now in the list: for one file every format but its own (FR-084), for
+     * several all of them (a file already in the target format is skipped and mentioned in the result).
+     */
+    val formatsShown: List<String>
+        get() {
+            val all = conversion?.formats ?: return emptyList()
+            val only = rows.singleOrNull()?.name?.substringAfterLast('.', "")?.let(id.pribadi.scansaku.convert.ImageConvert::kind)
+            return if (all.size > 1 && only != null) all.filter { it != only } else all
+        }
+
+    /** Formats this phone cannot make, shown disabled. */
+    val unavailableFormats: Set<String> get() = conversion?.unavailable?.invoke() ?: emptySet()
+
+    val chosenFormat: String
+        get() {
+            val usable = formatsShown.filter { it !in unavailableFormats }
+            return format.takeIf { it in usable } ?: usable.firstOrNull() ?: conversion?.outputExtension.orEmpty()
+        }
 
     fun remove(id: String) {
         list.remove(id)

@@ -293,4 +293,6 @@
     <string name="convert_to">Ubah ke</string>
     <string name="convert_move_up">Geser %1$s ke atas</string>
     <string name="convert_move_down">Geser %1$s ke bawah</string>
+    <string name="convert_format_unavailable">HP ini belum bisa membuat %1$s.</string>
+    <string name="convert_heic_explain">HEIC: format foto baru di HP. Kecil, tetapi tidak semua app dan komputer bisa membukanya. JPG paling aman untuk dibagikan.</string>
 </resources>

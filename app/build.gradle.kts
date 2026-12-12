@@ -77,5 +77,6 @@ dependencies {
     implementation(libs.mlkit.text)
     implementation(libs.commonmark)
     implementation(libs.commonmark.tables)
+    implementation(libs.heifwriter)
     testImplementation(libs.junit)
 }
