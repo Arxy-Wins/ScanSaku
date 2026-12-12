@@ -66,6 +66,17 @@ Butuh Android 10 atau lebih baru, HP 64-bit (arm64).
 - Watermark, misalnya "Hanya untuk verifikasi", supaya salinan KTP-mu tidak dipakai sembarangan
 - Gabung beberapa dokumen jadi satu
 
+**Membaca teks (OCR)**
+- Teks di halaman dibaca di HP, jadi dokumen bisa dicari dan teks di PDF bisa diblok
+- Halaman yang miring otomatis ditegakkan menurut arah tulisannya
+
+**Tab Alat (ubah file)**
+- Ubah antara PDF, Word, Excel, PowerPoint, gambar, CSV, dan Markdown, satu atau banyak file sekaligus
+- Gabung PDF, Pisah PDF, Kecilkan file, dan tanda tangan gambar di PDF
+- **Tanda tangan digital**: tanda tangani PDF dengan sertifikat milikmu sendiri (.p12 atau .pfx), dan **Periksa tanda tangan**
+  untuk melihat apakah PDF berubah sejak ditandatangani. Tanpa internet, jadi pencabutan sertifikat tidak dicek dan tidak ada cap
+  waktu dari server
+
 **Merapikan**
 - Folder dan pencarian
 - Mode terang dan gelap
@@ -80,10 +91,14 @@ Butuh Android 10 atau lebih baru, HP 64-bit (arm64).
 
 ## Privasi
 
-- Tanpa izin internet. Satu-satunya izin yang diminta adalah kamera.
+- Tanpa izin internet. Izin yang diminta: kamera, dan akses ke berkas supaya dokumen bisa disimpan di folder
+  **Documents/ScanSaku** (Android akan menunjukkan layar pengaturan untuk ini).
 - Tanpa akun, tanpa server, tanpa pelacak, tanpa iklan.
-- Dokumen disimpan di ruang pribadi app. Hapus app berarti dokumen ikut terhapus, jadi simpan yang
-  penting ke Download.
+- Dokumen ada di folder Documents/ScanSaku, jadi tidak ikut hilang kalau app dihapus. Dokumen dari versi lama dipindahkan
+  otomatis dan baru dihapus dari tempat lama setelah salinannya terbukti sama.
+- Pembaca teks (OCR) memakai ML Kit dari Google. Pustaka ini tertutup dan membawa kode statistik Google, tetapi kode itu tidak
+  bisa mengirim apa pun karena app tidak punya izin internet.
+- Kunci pribadi sertifikat untuk tanda tangan digital disimpan di Android Keystore dan tidak bisa dikeluarkan lagi.
 
 ## Membangun dari kode
 

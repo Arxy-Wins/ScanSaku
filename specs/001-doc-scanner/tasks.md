@@ -274,6 +274,6 @@ Dikerjakan sebelum Phase 20, dan T101 sampai T104 sebelum fitur 1.5 lain yang me
 
 ### Phase 20: Rilis 1.5
 
-- [ ] T092 Periksa TalkBack dan teks Indonesia + Inggris di layar baru
-- [ ] T093 Perbarui `README.md`: fitur baru; ML Kit tertutup dan membawa kode statistik Google yang tidak bisa mengirim karena app tanpa izin internet
-- [ ] T094 Build release, periksa manifest gabungan, minta pemilik uji quickstart 26–51 dan pembaruan dari 1.0
+- [ ] T092 Periksa TalkBack dan teks Indonesia + Inggris di layar baru (SEBAGIAN: teks ID+EN sama jumlahnya dan lulus StringsParityTest; TalkBack belum dicoba di HP)
+- [x] T093 Perbarui `README.md`: fitur baru; ML Kit tertutup dan membawa kode statistik Google yang tidak bisa mengirim karena app tanpa izin internet (selesai)
+- [ ] T094 Build release, periksa manifest gabungan, minta pemilik uji quickstart 26–51 dan pembaruan dari 1.0 (SEBAGIAN: release 1.5 (versionCode 3) berhasil dibuat dan bertanda tangan, izin gabungan benar tanpa `INTERNET`; tes quickstart 26–51 dan pembaruan dari 1.0 menunggu pemilik di HP)
