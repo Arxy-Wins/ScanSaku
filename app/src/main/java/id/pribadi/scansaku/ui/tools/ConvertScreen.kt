@@ -5,6 +5,12 @@ import android.text.format.Formatter
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.runtime.remember
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.selection.toggleable
@@ -89,6 +95,7 @@ private fun PickStep(model: ConvertViewModel, conversion: id.pribadi.scansaku.co
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { model.add(it) }
     val context = LocalContext.current
     var name by rememberSaveable { mutableStateOf("") }
+    var warn by rememberSaveable { mutableStateOf(false) }
     val rows = model.rows
     val single = rows.singleOrNull()
     LaunchedEffect(rows.firstOrNull()?.id) { if (merged && rows.isNotEmpty()) name = rows.first().name.substringBeforeLast('.', rows.first().name) else if (single != null) name = single.name.substringBeforeLast('.', single.name) }
@@ -102,16 +109,36 @@ private fun PickStep(model: ConvertViewModel, conversion: id.pribadi.scansaku.co
             LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(rows, key = { it.id }) { row ->
                     val remove = stringResource(R.string.convert_remove, row.name)
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    val up = stringResource(R.string.convert_move_up, row.name)
+                    val down = stringResource(R.string.convert_move_down, row.name)
+                    var drag by remember { mutableStateOf(0f) }
+                    var heightPx by remember { mutableStateOf(1) }
+                    val dragModifier = if (merged && rows.size > 1) {
+                        Modifier
+                            .onSizeChanged { heightPx = it.height.coerceAtLeast(1) }
+                            .pointerInput(row.id) {
+                                // Hold, then drag: every row height moved swaps the row with its neighbour.
+                                detectDragGesturesAfterLongPress(onDragEnd = { drag = 0f }, onDragCancel = { drag = 0f }) { _, amount ->
+                                    drag += amount.y
+                                    if (drag > heightPx) { model.move(row.id, 1); drag -= heightPx }
+                                    else if (drag < -heightPx) { model.move(row.id, -1); drag += heightPx }
+                                }
+                            }
+                            .semantics {
+                                customActions = listOf(
+                                    CustomAccessibilityAction(up) { model.move(row.id, -1); true },
+                                    CustomAccessibilityAction(down) { model.move(row.id, 1); true },
+                                )
+                            }
+                    } else Modifier
+                    Row(Modifier.fillMaxWidth().then(dragModifier), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text(row.name, fontWeight = FontWeight.Bold)
-                            Text(Formatter.formatShortFileSize(context, row.size), style = MaterialTheme.typography.bodySmall)
-                        }
-                        if (merged && rows.size > 1) {
-                            val up = stringResource(R.string.convert_move_up, row.name)
-                            val down = stringResource(R.string.convert_move_down, row.name)
-                            IconButton({ model.move(row.id, -1) }, Modifier.size(48.dp).semantics { contentDescription = up }) { Text("▲") }
-                            IconButton({ model.move(row.id, 1) }, Modifier.size(48.dp).semantics { contentDescription = down }) { Text("▼") }
+                            val pages = model.pagesOf[row.id]
+                            Text(
+                                if (pages != null) stringResource(R.string.pages_count, pages) else Formatter.formatShortFileSize(context, row.size),
+                                style = MaterialTheme.typography.bodySmall,
+                            )
                         }
                         IconButton({ model.remove(row.id) }, Modifier.size(48.dp).semantics { contentDescription = remove }) {
                             Text("✕")
@@ -119,7 +146,15 @@ private fun PickStep(model: ConvertViewModel, conversion: id.pribadi.scansaku.co
                     }
                 }
             }
-            SecondaryButton(stringResource(R.string.add_file), { picker.launch(arrayOf("*/*")) }, Modifier.fillMaxWidth())
+            SecondaryButton(
+                stringResource(if (conversion.minFiles > 1) R.string.merge_add else R.string.add_file),
+                { picker.launch(arrayOf("*/*")) },
+                Modifier.fillMaxWidth(),
+            )
+            if (conversion.minFiles > 1 && rows.size < conversion.minFiles) {
+                Text(stringResource(R.string.merge_hint_min), style = MaterialTheme.typography.bodySmall)
+            }
+            if (merged && rows.size > 1) Text(stringResource(R.string.merge_hint_drag), style = MaterialTheme.typography.bodySmall)
             Text(
                 stringResource(R.string.convert_summary, rows.size, Formatter.formatShortFileSize(context, model.totalBytes)),
                 style = MaterialTheme.typography.bodySmall,
@@ -149,12 +184,22 @@ private fun PickStep(model: ConvertViewModel, conversion: id.pribadi.scansaku.co
             } else {
                 Text(stringResource(R.string.convert_names_original), style = MaterialTheme.typography.bodySmall)
             }
-            val label = if (conversion.minFiles > 1) stringResource(R.string.merge_button, rows.size)
+            val label = if (conversion.minFiles > 1) stringResource(R.string.merge_go, rows.size)
             else if (single != null || merged) stringResource(R.string.convert_start_one, target)
             else stringResource(R.string.convert_start_many, rows.size, target)
-            PrimaryButton(label, { model.start(name) }, Modifier.fillMaxWidth(), enabled = rows.size >= conversion.minFiles && (!(single != null || merged) || name.isNotBlank()))
+            PrimaryButton(label, { if (model.anySigned) warn = true else model.start(name) }, Modifier.fillMaxWidth(), enabled = rows.size >= conversion.minFiles && (!(single != null || merged) || name.isNotBlank()))
         }
         model.notice?.let { (res, args) -> Text(stringResource(res, *args.toTypedArray()), color = MaterialTheme.colorScheme.error) }
+    }
+    if (warn) {
+        id.pribadi.scansaku.ui.common.ConfirmDialog(
+            title = stringResource(R.string.signed_title),
+            text = stringResource(R.string.signed_text),
+            confirmLabel = stringResource(R.string.signed_confirm),
+            dismissLabel = stringResource(R.string.cancel),
+            onConfirm = { warn = false; model.start(name) },
+            onDismiss = { warn = false },
+        )
     }
 }
 

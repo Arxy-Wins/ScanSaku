@@ -61,6 +61,39 @@ class ConvertViewModel(application: Application) : AndroidViewModel(application)
     var thumbs by mutableStateOf<id.pribadi.scansaku.convert.PageThumbs?>(null)
         private set
 
+    /** Gabung PDF: page count of each listed PDF and which of them are digitally signed (FR-090). */
+    var pagesOf by mutableStateOf<Map<String, Int>>(emptyMap())
+        private set
+    var signedIds by mutableStateOf<Set<String>>(emptySet())
+        private set
+
+    private fun inspect(fresh: List<BatchInput>) {
+        if (currentTool != Tool.MERGE_PDF || fresh.isEmpty()) return
+        val app = getApplication<Application>()
+        viewModelScope.launch {
+            for (input in fresh) {
+                val uri = uris[input.id] ?: continue
+                val found = withContext(Dispatchers.IO) {
+                    val tmp = File(app.cacheDir, "convert/inspect-${System.nanoTime()}.pdf").apply { parentFile?.mkdirs() }
+                    try {
+                        if (input.size > MAX_INPUT_BYTES) return@withContext null
+                        app.contentResolver.openInputStream(uri)?.use { s -> tmp.outputStream().use { s.copyTo(it) } }
+                        id.pribadi.scansaku.convert.PdfTools.pageCount(tmp) to id.pribadi.scansaku.convert.PdfTools.isSigned(tmp)
+                    } catch (_: Exception) {
+                        null
+                    } finally {
+                        tmp.delete()
+                    }
+                } ?: continue
+                pagesOf = pagesOf + (input.id to found.first)
+                if (found.second) signedIds = signedIds + input.id
+            }
+        }
+    }
+
+    /** True when the listed PDFs include one with a digital signature that merging would remove. */
+    val anySigned: Boolean get() = rows.any { it.id in signedIds }
+
     private fun splitCopy() = File(getApplication<Application>().cacheDir, "convert/split-view.pdf")
 
     /** Pisah PDF takes one PDF; this replaces any earlier choice and reads its pages. */
@@ -151,6 +184,8 @@ class ConvertViewModel(application: Application) : AndroidViewModel(application)
         results = emptyList()
         notice = null
         format = ""
+        pagesOf = emptyMap()
+        signedIds = emptySet()
         thumbs?.close()
         thumbs = null
         pageCount = 0
@@ -175,8 +210,10 @@ class ConvertViewModel(application: Application) : AndroidViewModel(application)
             uris[id] = uri
             fresh += BatchInput(id, name, size)
         }
+        val before = list.items.map { it.id }.toSet()
         val refused = list.add(fresh)
         rows = list.items
+        inspect(rows.filter { it.id !in before })
         notice = when {
             refused > 0 -> id.pribadi.scansaku.R.string.convert_limit to emptyList()
             wrong > 0 -> id.pribadi.scansaku.R.string.convert_wrong_type to listOf(wrong)

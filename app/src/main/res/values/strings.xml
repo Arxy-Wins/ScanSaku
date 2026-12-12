@@ -328,4 +328,9 @@
     <string name="signed_title">Tanda tangan digital akan hilang</string>
     <string name="signed_text">PDF ini sudah bertanda tangan digital. Kalau dilanjutkan, hasilnya tidak lagi bertanda tangan digital.</string>
     <string name="signed_confirm">Hapus tanda tangan</string>
+    <string name="merge_add">Tambah PDF</string>
+    <string name="merge_hint_min">Pilih minimal 2 file.</string>
+    <string name="merge_hint_drag">Tahan lalu seret untuk mengurutkan.</string>
+    <string name="merge_go">Gabung %1$d file</string>
+    <string name="pages_count">%1$d halaman</string>
 </resources>

@@ -308,4 +308,9 @@
     <string name="signed_title">The digital signature will be lost</string>
     <string name="signed_text">This PDF has a digital signature. If you continue, the result will no longer be digitally signed.</string>
     <string name="signed_confirm">Remove signature</string>
+    <string name="merge_add">Add PDF</string>
+    <string name="merge_hint_min">Choose at least 2 files.</string>
+    <string name="merge_hint_drag">Hold and drag to reorder.</string>
+    <string name="merge_go">Merge %1$d files</string>
+    <string name="pages_count">%1$d pages</string>
 </resources>
