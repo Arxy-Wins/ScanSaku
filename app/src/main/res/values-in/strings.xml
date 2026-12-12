@@ -462,4 +462,5 @@ Cocokkan sidik jari dengan yang diberikan penerbit sebelum mempercayainya.</stri
     <string name="verify_again">Periksa PDF lain</string>
     <string name="sign_digital_setting">Tanda tangan digital</string>
     <string name="sign_digital_setting_none">Belum ada sertifikat</string>
+    <string name="text_toolbar">Pilihan teks</string>
 </resources>

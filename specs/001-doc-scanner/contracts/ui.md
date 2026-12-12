@@ -219,6 +219,8 @@ Huruf Roboto. Area sentuh minimal 48dp. Layar kamera dan edit foto selalu gelap.
 - Header layar Edit (semua keadaan): pil "Kembali", ikon hapus halaman (hanya untuk dokumen tersimpan), "Selesai";
   judul "Edit" (satu foto) atau "Halaman N dari M" dengan "Geser untuk melihat foto lain". Selalu gelap.
 - Layar teks: satu baris di bawah halaman, "Tahan sebuah kata untuk memilih dan menyalin teks di halaman."
+  Sesudah kata dipilih, bilah mengambang "Pilihan teks" berisi Salin, Pilih semua, Bagikan muncul di tengah atas pilihan (di bawah
+  pilihan bila tidak muat di atas); tidak ada baris tombol tetap, jadi halaman tidak berubah ukuran (papan `Teks`).
 - "Data kartu" (menggantikan "Data KTP"): NIK, Nama, Alamat dengan tombol salin; "Cocokkan dengan kartunya. Hasil baca
   bisa salah."
 - Izin penyimpanan: layar pertama "Izinkan akses ke semua file" dengan tiga langkah (1. Tekan Buka pengaturan.

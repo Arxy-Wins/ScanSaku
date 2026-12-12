@@ -466,4 +466,5 @@ Compare the fingerprint with the one the publisher gave you before trusting it.<
     <string name="verify_again">Check another PDF</string>
     <string name="sign_digital_setting">Digital signature</string>
     <string name="sign_digital_setting_none">No certificate yet</string>
+    <string name="text_toolbar">Text selection</string>
 </resources>

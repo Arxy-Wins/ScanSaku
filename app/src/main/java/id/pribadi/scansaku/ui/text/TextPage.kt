@@ -5,6 +5,19 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -169,36 +182,73 @@ fun TextPage(
                             }
                         }
                     }
+                    if (selection != null && range != null) {
+                        // The three actions float next to the selection (design "Teks", boards 2 and 3).
+                        var barSize by remember { mutableStateOf(IntSize.Zero) }
+                        val gap = with(density) { 12.dp.toPx() }
+                        val edge = with(density) { 8.dp.toPx() }
+                        val handles = with(density) { 22.dp.toPx() }
+                        val boxW = with(density) { w.toPx() }
+                        val boxH = with(density) { h.toPx() }
+                        val left = (constraints.maxWidth - boxW) / 2
+                        val top = (constraints.maxHeight - boxH) / 2
+                        val words = range.map { selection.words[it].word }
+                        val selLeft = left + words.minOf { it.x } * boxW
+                        val selRight = left + words.maxOf { it.x + it.width } * boxW
+                        val selTop = top + words.minOf { it.y } * boxH
+                        val selBottom = top + words.maxOf { it.y + it.height } * boxH
+                        val x = ((selLeft + selRight) / 2 - barSize.width / 2f)
+                            .coerceIn(edge, maxOf(edge, constraints.maxWidth - barSize.width - edge))
+                        val above = selTop - barSize.height - gap
+                        // Above the selection when there is room; otherwise below it, clear of the handles.
+                        val y = if (above >= edge) above else minOf(selBottom + handles + gap, maxOf(edge, constraints.maxHeight - barSize.height - edge))
+                        val toolbar = stringResource(R.string.text_toolbar)
+                        Row(
+                            Modifier
+                                .align(Alignment.TopStart)
+                                .offset { IntOffset(x.toInt(), y.toInt()) }
+                                .onSizeChanged { barSize = it }
+                                .shadow(8.dp, RoundedCornerShape(14.dp))
+                                .background(Color(0xFF1E2533), RoundedCornerShape(14.dp))
+                                .padding(horizontal = 4.dp)
+                                .semantics { contentDescription = toolbar },
+                        ) {
+                            ToolbarButton(R.string.text_copy) { copy(context, selection.textOf(range)); start = null; end = null; copied = true }
+                            ToolbarButton(R.string.text_select_all) { start = 0; end = selection.words.lastIndex }
+                            ToolbarButton(R.string.share) { share(context, selection.textOf(range)) }
+                        }
+                    }
                 }
             }
         }
-        if (selection != null && range != null) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                TextButton({ copy(context, selection.textOf(range)); start = null; end = null; copied = true }) {
-                    Text(stringResource(R.string.text_copy), color = Color.White)
-                }
-                TextButton({ start = 0; end = selection.words.lastIndex }) {
-                    Text(stringResource(R.string.text_select_all), color = Color.White)
-                }
-                TextButton({ share(context, selection.textOf(range)) }) {
-                    Text(stringResource(R.string.share), color = Color.White)
-                }
-            }
-        } else {
-            Text(
-                when {
-                    copied -> stringResource(R.string.text_copied)
-                    text == null -> stringResource(R.string.text_reading)
-                    selection!!.isEmpty -> stringResource(R.string.text_none)
-                    else -> stringResource(R.string.text_hint)
-                },
-                color = DarkScreen.hint,
-                style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-            )
-        }
+        Text(
+            when {
+                copied -> stringResource(R.string.text_copied)
+                text == null -> stringResource(R.string.text_reading)
+                selection!!.isEmpty -> stringResource(R.string.text_none)
+                else -> stringResource(R.string.text_hint)
+            },
+            color = DarkScreen.hint,
+            style = MaterialTheme.typography.bodySmall,
+            modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+        )
     }
+}
+
+@Composable
+private fun ToolbarButton(label: Int, onClick: () -> Unit) {
+    Text(
+        stringResource(label),
+        color = Color(0xFFE6EAF2),
+        fontSize = 14.sp,
+        fontWeight = FontWeight.Bold,
+        modifier = Modifier
+            .height(48.dp)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 14.dp)
+            .wrapContentHeight(Alignment.CenterVertically),
+    )
 }
 
 private fun copy(context: Context, text: String) {

@@ -831,3 +831,10 @@ izin baru; hanya urutan, teks, dan satu tombol.
 
 - Subjudul diperpendek supaya muat satu baris di layar 360 dp (maks sekitar 15 karakter) dan tile menolak baris kedua (satu baris, dipotong titik tiga sebagai pengaman): "Foto di galeri", "Tiap halaman", "PDF di HP", "Halaman pilihan", "File di HP", "Gambar di PDF", "Sertifikat .p12", "File .pdf". Inggris disamakan.
 - Bukan fitur baru. Perbaikan galat: pegangan pilihan teks (FR-063) tidak bisa digeser karena gerak tangan membaca pilihan yang basi.
+
+## 2026-12-13: Salin, Pilih semua, Bagikan mengambang di dekat pilihan teks
+
+**Alasan**: pemilik mencoba di HP: tiga tombol itu harus mengambang dekat pilihan, sesuai papan desain `Teks` (papan 2 dan 3), bukan baris tetap di bawah layar yang membuat halaman berubah ukuran.
+
+- `ui.md` (Layar teks): tiga tombol (Salin, Pilih semua, Bagikan) tampil dalam satu bilah mengambang, tengah di atas pilihan; kalau tidak muat di atas, di bawah pilihan. Latar gelap bersudut bulat dengan bayangan, tinggi tombol 48 dp. Satu baris di bawah halaman tetap ada dan ukurannya tidak berubah (petunjuk, "Teks disalin", "Membaca teks…").
+- Teks baru: "Pilihan teks" / "Text selection" (label aksesibilitas bilah).
