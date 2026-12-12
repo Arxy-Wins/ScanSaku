@@ -211,7 +211,7 @@ sampai pemilik minta.
 
 ### Phase 18: User Story 12 - Alat PDF (P2)
 
-- [ ] T086 [US12] Pasang PdfBox-Android dan siapkan tes di perangkat (`app/src/androidTest/`, jalan di emulator atau HP); tes lalu implementasi Gabung dan Pisah di `SRC/convert/PdfTools.kt` (teks tetap ada)
+- [ ] T086 [US12] Pasang PdfBox-Android dan siapkan tes di perangkat (`app/src/androidTest/`, jalan di emulator atau HP); tes lalu implementasi Gabung dan Pisah di `SRC/convert/PdfTools.kt` (teks tetap ada) — SEBAGIAN: PdfBox-Android 2.0.27.0 terpasang; `convert/PdfTools.kt` (Gabung PDF, Pisah PDF inti, deteksi tanda tangan digital) dan `PageRange` (tes JVM lulus); Gabung PDF bisa dibuka dari tab Alat (min 2 file). Build OK, belum diuji di HP; `androidTest` belum ada. Belum ada: layar Pisah PDF (butuh desain pilih halaman), peringatan PDF bertanda tangan digital (FR-090). APK 98,4 MB (+12,4 MB dari PdfBox), tetap tanpa izin INTERNET
 - [ ] T087 [US12] Tes di `androidTest` lalu implementasi Kecilkan PDF (teks tetap ada; tidak menyimpan kalau tidak lebih kecil); jadi bagian "Kecilkan file" (T108, T109)
 - [ ] T088 [US12] Tes di `androidTest` lalu implementasi Tanda tangan di PDF (teks tetap ada), pakai ulang layar gambar dan layar tempel `SignatureScreen.kt` sehingga lebih dari satu tanda tangan bisa ditempel per halaman (FR-054, FR-043)
 

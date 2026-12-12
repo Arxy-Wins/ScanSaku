@@ -31,6 +31,8 @@ class Conversion(
     val merge: MergeConverter? = null,
     /** Formats this phone cannot make right now; the screen shows them disabled with a reason. */
     val unavailable: () -> Set<String> = { emptySet() },
+    /** Fewest files that make sense: a merge needs two. */
+    val minFiles: Int = 1,
 ) {
     constructor(accepts: Set<String>, format: String, converter: FileConverter) :
         this(accepts, listOf(format), { converter })
@@ -83,6 +85,9 @@ object Converters {
         id.pribadi.scansaku.ui.tools.Tool.CONVERT_IMAGE to Conversion(
             ImageConvert.ACCEPTS, ImageConvert.FORMATS, { ImageConvert.converter(it) },
             unavailable = { if (HeicSupport.canCreate) emptySet() else setOf("heic") },
+        ),
+        id.pribadi.scansaku.ui.tools.Tool.MERGE_PDF to Conversion(
+            setOf("pdf"), listOf("pdf"), { PdfTools.single }, PdfTools.merge, minFiles = 2,
         ),
         id.pribadi.scansaku.ui.tools.Tool.PDF_TO_IMAGES to Conversion(
             setOf("pdf"), listOf("jpg", "png"), { PdfImages.converter(it) },

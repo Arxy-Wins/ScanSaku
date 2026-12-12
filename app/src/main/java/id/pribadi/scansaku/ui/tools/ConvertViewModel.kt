@@ -38,6 +38,10 @@ class ConvertViewModel(application: Application) : AndroidViewModel(application)
     private var job: Job? = null
     private var currentTool: Tool? = null
 
+    init {
+        com.tom_roush.pdfbox.android.PDFBoxResourceLoader.init(application)
+    }
+
     var rows by mutableStateOf<List<BatchInput>>(emptyList())
         private set
     var phase by mutableStateOf(ConvertPhase.PICK)
@@ -139,7 +143,7 @@ class ConvertViewModel(application: Application) : AndroidViewModel(application)
     /** [resultName] is used for one file, and always for a merged result; otherwise every result keeps its input's name. */
     fun start(resultName: String) {
         val conversion = conversion ?: return
-        if (phase == ConvertPhase.RUNNING || !list.canStart) return
+        if (phase == ConvertPhase.RUNNING || rows.size < conversion.minFiles) return
         val merge = conversion.merge
         val all = list.items
         // A merged result is one job for the whole list.

@@ -78,5 +78,6 @@ dependencies {
     implementation(libs.commonmark)
     implementation(libs.commonmark.tables)
     implementation(libs.heifwriter)
+    implementation(libs.pdfbox)
     testImplementation(libs.junit)
 }

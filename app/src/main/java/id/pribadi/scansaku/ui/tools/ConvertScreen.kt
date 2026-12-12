@@ -142,9 +142,10 @@ private fun PickStep(model: ConvertViewModel, conversion: id.pribadi.scansaku.co
             } else {
                 Text(stringResource(R.string.convert_names_original), style = MaterialTheme.typography.bodySmall)
             }
-            val label = if (single != null || merged) stringResource(R.string.convert_start_one, target)
+            val label = if (conversion.minFiles > 1) stringResource(R.string.merge_button, rows.size)
+            else if (single != null || merged) stringResource(R.string.convert_start_one, target)
             else stringResource(R.string.convert_start_many, rows.size, target)
-            PrimaryButton(label, { model.start(name) }, Modifier.fillMaxWidth(), enabled = !(single != null || merged) || name.isNotBlank())
+            PrimaryButton(label, { model.start(name) }, Modifier.fillMaxWidth(), enabled = rows.size >= conversion.minFiles && (!(single != null || merged) || name.isNotBlank()))
         }
         model.notice?.let { (res, args) -> Text(stringResource(res, *args.toTypedArray()), color = MaterialTheme.colorScheme.error) }
     }
