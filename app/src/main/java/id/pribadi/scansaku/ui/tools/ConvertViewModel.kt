@@ -51,6 +51,80 @@ class ConvertViewModel(application: Application) : AndroidViewModel(application)
     var summary by mutableStateOf<BatchSummary?>(null)
         private set
 
+    /** Pisah PDF: the chosen file's page count, the pages ticked (1-based), and whether it is digitally signed. */
+    var pageCount by mutableStateOf(0)
+        private set
+    var selectedPages by mutableStateOf<Set<Int>>(emptySet())
+        private set
+    var signed by mutableStateOf(false)
+        private set
+    var thumbs by mutableStateOf<id.pribadi.scansaku.convert.PageThumbs?>(null)
+        private set
+
+    private fun splitCopy() = File(getApplication<Application>().cacheDir, "convert/split-view.pdf")
+
+    /** Pisah PDF takes one PDF; this replaces any earlier choice and reads its pages. */
+    fun pickSplit(uri: Uri) {
+        val app = getApplication<Application>()
+        val resolver = app.contentResolver
+        val (name, size) = resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE), null, null, null)
+            ?.use { c -> if (c.moveToFirst()) (c.getString(0) ?: "") to c.getLong(1) else null } ?: ("" to 0L)
+        if (name.substringAfterLast('.', "").lowercase() != "pdf") {
+            notice = id.pribadi.scansaku.R.string.convert_wrong_type to listOf(1)
+            return
+        }
+        viewModelScope.launch {
+            notice = try {
+                withContext(Dispatchers.IO) {
+                    if (size > MAX_INPUT_BYTES) throw BatchFailure(FailReason.TOO_BIG)
+                    val copy = splitCopy().apply { parentFile?.mkdirs() }
+                    resolver.openInputStream(uri)?.use { s -> copy.outputStream().use { s.copyTo(it) } } ?: throw IOException("Cannot open")
+                    val count = id.pribadi.scansaku.convert.PdfTools.pageCount(copy)
+                    val isSigned = id.pribadi.scansaku.convert.PdfTools.isSigned(copy)
+                    val view = id.pribadi.scansaku.convert.PageThumbs(copy)
+                    withContext(Dispatchers.Main) {
+                        thumbs?.close()
+                        thumbs = view
+                        pageCount = count
+                        signed = isSigned
+                        selectedPages = emptySet()
+                    }
+                }
+                list.items.forEach { list.remove(it.id) }
+                uris.clear()
+                val id = uri.toString()
+                uris[id] = uri
+                list.add(listOf(BatchInput(id, name, size)))
+                rows = list.items
+                null
+            } catch (e: BatchFailure) {
+                reasonRes(e.reason) to emptyList()
+            } catch (e: IOException) {
+                id.pribadi.scansaku.R.string.fail_unreadable to emptyList()
+            }
+        }
+    }
+
+    fun togglePage(page: Int) {
+        selectedPages = if (page in selectedPages) selectedPages - page else selectedPages + page
+    }
+
+    fun selectAllPages() {
+        selectedPages = (1..pageCount).toSet()
+    }
+
+    fun clearPages() {
+        selectedPages = emptySet()
+    }
+
+    private fun reasonRes(reason: FailReason) = when (reason) {
+        FailReason.DAMAGED -> id.pribadi.scansaku.R.string.fail_damaged
+        FailReason.PASSWORD -> id.pribadi.scansaku.R.string.fail_password
+        FailReason.UNREADABLE -> id.pribadi.scansaku.R.string.fail_unreadable
+        FailReason.TOO_BIG -> id.pribadi.scansaku.R.string.fail_too_big
+        FailReason.OTHER -> id.pribadi.scansaku.R.string.fail_other
+    }
+
     /** A short-lived message for the screen: a string resource and its arguments. */
     var notice by mutableStateOf<Pair<Int, List<Any>>?>(null)
 
@@ -77,6 +151,12 @@ class ConvertViewModel(application: Application) : AndroidViewModel(application)
         results = emptyList()
         notice = null
         format = ""
+        thumbs?.close()
+        thumbs = null
+        pageCount = 0
+        signed = false
+        selectedPages = emptySet()
+        splitCopy().delete()
     }
 
     fun add(picked: List<Uri>) {
@@ -150,6 +230,7 @@ class ConvertViewModel(application: Application) : AndroidViewModel(application)
         val inputs = if (merge != null) listOf(BatchInput("merged", resultName.trim(), list.totalBytes)) else all
         val single = inputs.size == 1
         val format = chosenFormat
+        val pages = selectedPages
         phase = ConvertPhase.RUNNING
         job = viewModelScope.launch {
             val app = getApplication<Application>()
@@ -172,6 +253,7 @@ class ConvertViewModel(application: Application) : AndroidViewModel(application)
                         }
                         val stem = if ((single || merge != null) && resultName.isNotBlank()) resultName.trim() else input.name.substringBeforeLast('.', input.name)
                         val converted = if (merge != null) listOf(merge.convert(sources, stem, outDir))
+                        else if (currentTool == Tool.SPLIT_PDF) listOf(id.pribadi.scansaku.convert.PdfTools.split(sources.single(), pages, stem, outDir))
                         else conversion.make(format).convert(sources.single(), stem, outDir)
                         converted.map { done ->
                             val full = namer.next(done.name + "." + done.extension)

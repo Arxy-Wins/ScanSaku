@@ -163,6 +163,10 @@ Huruf Roboto. Area sentuh minimal 48dp. Layar kamera dan edit foto selalu gelap.
   - "Presentasi": "PPT ke PDF", "PDF ke PPT", "PPT ke Word", "Word ke PPT".
   - "Alat file": "Gabung PDF", "Pisah PDF", "Kecilkan file".
   - "Tanda tangan": "Tanda tangan gambar", "Tanda tangan digital", "Periksa tanda tangan".
+- **Pisah PDF (FR-052, papan GabungPisah layar 3)**: satu PDF. "Pilih file" lalu tampil "<nama>.pdf · 9 halaman", petunjuk "Ketuk
+  halaman yang mau diambil.", tombol teks "Pilih semua", "Kosongkan", "Pilih file", kotak gambar kecil tiga kolom (nomor di pojok, ✓ dan
+  bingkai tebal bila dipilih; pembaca layar: "Halaman n"), kolom "Nama hasil", tombol "Ambil 3 halaman" (nonaktif bila belum ada yang
+  dipilih). PDF bertanda tangan digital: dialog "Tanda tangan digital akan hilang" sebelum membuat. Hasil memakai layar hasil bersama.
 - **Banyak file (FR-095)**, berlaku di semua alat konversi (bukan Pisah PDF, Tanda tangan gambar, Tanda tangan digital,
   Periksa tanda tangan):
   - Layar pilih: tombol "Pilih file" (bisa pilih banyak sekaligus). Sesudahnya tampil **daftar file**: tiap baris berisi

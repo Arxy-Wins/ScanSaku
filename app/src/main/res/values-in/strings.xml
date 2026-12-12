@@ -295,4 +295,13 @@
     <string name="convert_move_down">Geser %1$s ke bawah</string>
     <string name="convert_format_unavailable">HP ini belum bisa membuat %1$s.</string>
     <string name="convert_heic_explain">HEIC: format foto baru di HP. Kecil, tetapi tidak semua app dan komputer bisa membukanya. JPG paling aman untuk dibagikan.</string>
+    <string name="split_info">%1$s · %2$d halaman</string>
+    <string name="split_hint">Ketuk halaman yang mau diambil.</string>
+    <string name="split_all">Pilih semua</string>
+    <string name="split_none">Kosongkan</string>
+    <string name="split_take">Ambil %1$d halaman</string>
+    <string name="split_page">Halaman %1$d</string>
+    <string name="signed_title">Tanda tangan digital akan hilang</string>
+    <string name="signed_text">PDF ini sudah bertanda tangan digital. Kalau dilanjutkan, hasilnya tidak lagi bertanda tangan digital.</string>
+    <string name="signed_confirm">Hapus tanda tangan</string>
 </resources>

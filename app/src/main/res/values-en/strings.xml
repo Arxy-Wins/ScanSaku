@@ -299,4 +299,13 @@
     <string name="convert_move_down">Move %1$s down</string>
     <string name="convert_format_unavailable">This phone cannot create %1$s yet.</string>
     <string name="convert_heic_explain">HEIC: the newer phone photo format. Small, but not every app and computer can open it. JPG is the safest to share.</string>
+    <string name="split_info">%1$s · %2$d pages</string>
+    <string name="split_hint">Tap the pages you want to keep.</string>
+    <string name="split_all">Select all</string>
+    <string name="split_none">Clear</string>
+    <string name="split_take">Take %1$d pages</string>
+    <string name="split_page">Page %1$d</string>
+    <string name="signed_title">The digital signature will be lost</string>
+    <string name="signed_text">This PDF has a digital signature. If you continue, the result will no longer be digitally signed.</string>
+    <string name="signed_confirm">Remove signature</string>
 </resources>

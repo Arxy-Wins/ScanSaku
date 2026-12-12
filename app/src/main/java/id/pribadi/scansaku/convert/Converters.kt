@@ -89,6 +89,8 @@ object Converters {
         id.pribadi.scansaku.ui.tools.Tool.MERGE_PDF to Conversion(
             setOf("pdf"), listOf("pdf"), { PdfTools.single }, PdfTools.merge, minFiles = 2,
         ),
+        // Pisah PDF has its own page-choosing screen; the converter is built from the chosen pages in the flow.
+        id.pribadi.scansaku.ui.tools.Tool.SPLIT_PDF to Conversion(setOf("pdf"), "pdf", PdfTools.single),
         id.pribadi.scansaku.ui.tools.Tool.PDF_TO_IMAGES to Conversion(
             setOf("pdf"), listOf("jpg", "png"), { PdfImages.converter(it) },
         ),

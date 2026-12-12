@@ -4,6 +4,12 @@ import android.content.Intent
 import android.text.format.Formatter
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,6 +21,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.items as gridItems
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -68,7 +75,7 @@ fun ConvertScreen(tool: Tool, model: ConvertViewModel, onBack: () -> Unit) {
         },
     ) {
         when (model.phase) {
-            ConvertPhase.PICK -> PickStep(model, conversion)
+            ConvertPhase.PICK -> if (tool == Tool.SPLIT_PDF) SplitStep(model) else PickStep(model, conversion)
             ConvertPhase.RUNNING -> RunningStep(model)
             ConvertPhase.DONE -> DoneStep(model, onBack)
         }
@@ -212,4 +219,89 @@ private fun reasonText(reason: FailReason): Int = when (reason) {
     FailReason.UNREADABLE -> R.string.fail_unreadable
     FailReason.TOO_BIG -> R.string.fail_too_big
     FailReason.OTHER -> R.string.fail_other
+}
+
+/** Pisah PDF (FR-052): pick one PDF, tick pages on small pictures, name the result. */
+@Composable
+private fun SplitStep(model: ConvertViewModel) {
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) model.pickSplit(uri) }
+    val context = LocalContext.current
+    val file = model.rows.singleOrNull()
+    var name by rememberSaveable { mutableStateOf("") }
+    var warn by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(file?.id) { if (file != null) name = file.name.substringBeforeLast('.', file.name) }
+    Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (file == null) {
+            Spacer(Modifier.weight(1f))
+            Text(stringResource(R.string.convert_privacy), textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+            PrimaryButton(stringResource(R.string.convert_pick), { picker.launch(arrayOf("application/pdf")) }, Modifier.fillMaxWidth())
+            Spacer(Modifier.weight(1f))
+        } else {
+            Text(stringResource(R.string.split_info, file.name, model.pageCount), fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.split_hint), style = MaterialTheme.typography.bodySmall)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                androidx.compose.material3.TextButton({ model.selectAllPages() }) { Text(stringResource(R.string.split_all)) }
+                androidx.compose.material3.TextButton({ model.clearPages() }) { Text(stringResource(R.string.split_none)) }
+                androidx.compose.material3.TextButton({ picker.launch(arrayOf("application/pdf")) }) { Text(stringResource(R.string.convert_pick)) }
+            }
+            androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
+                androidx.compose.foundation.lazy.grid.GridCells.Fixed(3),
+                Modifier.weight(1f),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                gridItems((1..model.pageCount).toList(), key = { it }) { page -> PageTile(model, page) }
+            }
+            OutlinedTextField(name, { name = it }, label = { Text(stringResource(R.string.convert_result_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            PrimaryButton(
+                stringResource(R.string.split_take, model.selectedPages.size),
+                { if (model.signed) warn = true else model.start(name) },
+                Modifier.fillMaxWidth(),
+                enabled = model.selectedPages.isNotEmpty() && name.isNotBlank(),
+            )
+        }
+        model.notice?.let { (res, args) -> Text(stringResource(res, *args.toTypedArray()), color = MaterialTheme.colorScheme.error) }
+    }
+    if (warn) {
+        id.pribadi.scansaku.ui.common.ConfirmDialog(
+            title = stringResource(R.string.signed_title),
+            text = stringResource(R.string.signed_text),
+            confirmLabel = stringResource(R.string.signed_confirm),
+            dismissLabel = stringResource(R.string.cancel),
+            onConfirm = { warn = false; model.start(name) },
+            onDismiss = { warn = false },
+        )
+    }
+}
+
+@Composable
+private fun PageTile(model: ConvertViewModel, page: Int) {
+    val chosen = page in model.selectedPages
+    val label = stringResource(R.string.split_page, page)
+    var picture by androidx.compose.runtime.remember(model.thumbs, page) { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
+    LaunchedEffect(model.thumbs, page) {
+        picture = model.thumbs?.thumb(page - 1)?.asImageBitmap()
+    }
+    val colors = MaterialTheme.colorScheme
+    androidx.compose.foundation.layout.Box(
+        Modifier
+            .fillMaxWidth()
+            .height(150.dp)
+            .border(if (chosen) 3.dp else 1.dp, if (chosen) colors.primary else colors.outline, RoundedCornerShape(8.dp))
+            .toggleable(chosen, onValueChange = { model.togglePage(page) })
+            .semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) {
+        picture?.let { Image(it, null, Modifier.fillMaxSize().padding(4.dp)) }
+        Text(
+            if (chosen) "✓ $page" else "$page",
+            color = if (chosen) colors.onPrimary else colors.onSurface,
+            style = MaterialTheme.typography.labelMedium,
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .padding(4.dp)
+                .background(if (chosen) colors.primary else colors.surface, RoundedCornerShape(8.dp))
+                .padding(horizontal = 6.dp, vertical = 2.dp),
+        )
+    }
 }
