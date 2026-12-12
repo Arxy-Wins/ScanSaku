@@ -83,7 +83,8 @@ fun ConvertScreen(
     signing: id.pribadi.scansaku.sign.SigningViewModel = androidx.lifecycle.viewmodel.compose.viewModel(),
 ) {
     LaunchedEffect(tool) { model.open(tool) }
-    val conversion = model.conversion ?: return
+    // From the tool itself, so the first frame is not empty while the model is still being pointed at this tool.
+    val conversion = id.pribadi.scansaku.convert.Converters.byTool[tool] ?: return
     val toolName = stringResource(tool.label)
     val page = model.signPage
     if ((tool == Tool.SIGN_IMAGE || tool == Tool.SIGN_DIGITAL) && model.phase == ConvertPhase.PICK && model.signStep == ConvertViewModel.SignStep.SIGNING && page != null) {

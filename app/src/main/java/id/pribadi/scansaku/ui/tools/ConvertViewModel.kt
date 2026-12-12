@@ -36,7 +36,8 @@ class ConvertViewModel(application: Application) : AndroidViewModel(application)
     private val list = BatchList()
     private val uris = mutableMapOf<String, Uri>()
     private var job: Job? = null
-    private var currentTool: Tool? = null
+    // Compose state: the screen reads `conversion`, which depends on it, and must redraw when the tool is set.
+    private var currentTool by mutableStateOf<Tool?>(null)
 
     init {
         com.tom_roush.pdfbox.android.PDFBoxResourceLoader.init(application)
