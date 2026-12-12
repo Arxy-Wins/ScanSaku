@@ -21,6 +21,7 @@ import id.pribadi.scansaku.R
 enum class MainTab(@StringRes val label: Int, @DrawableRes val icon: Int) {
     HOME(R.string.tab_home, R.drawable.ic_home),
     FILES(R.string.screen_files, R.drawable.ic_folder),
+    TOOLS(R.string.tab_tools, R.drawable.ic_tools),
     SETTINGS(R.string.tab_settings, R.drawable.ic_settings),
 }
 

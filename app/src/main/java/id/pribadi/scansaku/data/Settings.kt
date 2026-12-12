@@ -40,7 +40,15 @@ class Settings(context: Context) {
         if (AppCompatDelegate.getApplicationLocales().isEmpty) language = Language.INDONESIAN
     }
 
+    /** When the monthly update reminder last appeared, or null if it never has. */
+    var lastUpdateReminder: Long?
+        get() = if (preferences.contains(LAST_REMINDER)) preferences.getLong(LAST_REMINDER, 0L) else null
+        set(value) {
+            preferences.edit().apply { if (value == null) remove(LAST_REMINDER) else putLong(LAST_REMINDER, value) }.apply()
+        }
+
     private companion object {
+        const val LAST_REMINDER = "lastUpdateReminder"
         const val APPEARANCE = "appearance"
     }
 }

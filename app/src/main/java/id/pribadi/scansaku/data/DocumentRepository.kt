@@ -19,6 +19,8 @@ class DocumentRepository(
     /** Cached thumbnails, one folder per document. Cleared when something is deleted. */
     private val thumbnails: File? = null,
     private val copy: (File, File) -> Unit = ::copyFile,
+    /** Recognised text goes away with its page or document. */
+    private val texts: id.pribadi.scansaku.ocr.PageTextStore? = null,
 ) {
     private val root = File(filesDir, "documents")
 
@@ -47,7 +49,16 @@ class DocumentRepository(
     }
 
     fun rename(id: String, name: String): Document =
-        change(id) { it.copy(name = name.trim()) }
+        change(id) { it.copy(name = name.trim(), nameIsDefault = false) }
+
+    /**
+     * Gives a document with an automatic name the [title] read from its first page. A name the user
+     * chose is never replaced. The document keeps its place in "Terbaru". Returns null when nothing changed.
+     */
+    fun nameFromTitle(id: String, title: String): Document? {
+        val document = get(id)?.takeIf { it.nameIsDefault && title.isNotBlank() } ?: return null
+        return document.copy(name = title.trim(), nameIsDefault = false).also(::save)
+    }
 
     fun reorder(id: String, pageIds: List<String>): Document =
         change(id) { document ->
@@ -128,6 +139,7 @@ class DocumentRepository(
         }
         // Files go only after the metadata no longer mentions them.
         removed.flatMap { it.fileNames }.forEach { file(id, it).delete() }
+        removed.forEach { texts?.delete(id, it.id) }
         clearThumbnails(id)
         return updated
     }
@@ -138,6 +150,7 @@ class DocumentRepository(
         val metadata = file(id, METADATA)
         if (metadata.exists() && !metadata.delete()) throw IOException("Cannot delete the document")
         File(root, id).deleteRecursively()
+        texts?.deleteDocument(id)
         clearThumbnails(id)
     }
 
@@ -182,7 +195,7 @@ class DocumentRepository(
             }
             val now = clock()
             document = target?.copy(pages = existing + added, updatedAt = now)
-                ?: Document(id, defaultName(now), now, now, added)
+                ?: Document(id, defaultName(now), now, now, added, nameIsDefault = true)
             save(document)
         } catch (error: Throwable) {
             if (target == null) directory.deleteRecursively() else copied.forEach { it.delete() }

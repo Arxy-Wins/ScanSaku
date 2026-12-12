@@ -129,6 +129,7 @@ fun CameraScreen(
                         ),
                     )
                 },
+                onGallery = onGallery,
                 onImportFile = onImportFile,
                 onClose = ::close,
             )
@@ -423,7 +424,12 @@ private fun Shutter(working: Boolean, onClick: () -> Unit, modifier: Modifier) {
 }
 
 @Composable
-private fun PermissionDenied(onOpenSettings: () -> Unit, onImportFile: () -> Unit, onClose: () -> Unit) {
+private fun PermissionDenied(
+    onOpenSettings: () -> Unit,
+    onGallery: () -> Unit,
+    onImportFile: () -> Unit,
+    onClose: () -> Unit,
+) {
     val colors = MaterialTheme.colorScheme
     Surface(Modifier.fillMaxSize()) {
         Box(Modifier.safeDrawingPadding()) {
@@ -457,7 +463,10 @@ private fun PermissionDenied(onOpenSettings: () -> Unit, onImportFile: () -> Uni
                     textAlign = TextAlign.Center,
                 )
                 PrimaryButton(stringResource(R.string.open_settings), onOpenSettings, Modifier.fillMaxWidth())
-                SecondaryButton(stringResource(R.string.import_file_only), onImportFile, Modifier.fillMaxWidth())
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    SecondaryButton(stringResource(R.string.import_gallery), onGallery, Modifier.weight(1f))
+                    SecondaryButton(stringResource(R.string.import_file_only), onImportFile, Modifier.weight(1f))
+                }
             }
         }
     }

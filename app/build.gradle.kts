@@ -23,8 +23,8 @@ android {
         applicationId = "id.pribadi.scansaku"
         minSdk = 29
         targetSdk = 36
-        versionCode = 2
-        versionName = "1.0"
+        versionCode = 3
+        versionName = "1.5"
 
         ndk {
             abiFilters += "arm64-v8a"
@@ -74,5 +74,8 @@ dependencies {
     implementation(libs.camera.lifecycle)
     implementation(libs.camera.view)
     implementation(libs.opencv)
+    implementation(libs.mlkit.text)
+    implementation(libs.commonmark)
+    implementation(libs.commonmark.tables)
     testImplementation(libs.junit)
 }

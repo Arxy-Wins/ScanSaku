@@ -31,7 +31,7 @@ fun AllDocumentsScreen(library: HomeViewModel, onBack: () -> Unit, onOpen: (Docu
             SearchField(query, { query = it }, stringResource(R.string.search_documents))
         },
     ) {
-        val found = library.documents.orEmpty().filter { matchesSearch(it.name, query) }
+        val found = library.documents.orEmpty().filter { library.matches(it, query) }
         if (found.isEmpty() && query.isNotBlank()) {
             NotFound(query) { query = "" }
         } else {

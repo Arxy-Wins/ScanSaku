@@ -53,6 +53,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import id.pribadi.scansaku.R
 import id.pribadi.scansaku.data.Page
 import id.pribadi.scansaku.export.ExportFormat
+import id.pribadi.scansaku.export.WordContent
+import id.pribadi.scansaku.ocr.PageText
 import id.pribadi.scansaku.export.ExportSize
 import id.pribadi.scansaku.ui.common.PrimaryButton
 import java.io.File
@@ -79,6 +81,7 @@ fun ShareSheet(
     name: String,
     pages: List<Page>,
     fileOf: (String) -> File,
+    textOf: (Page) -> PageText?,
     onDismiss: () -> Unit,
     onSaved: (label: String, bytes: Long) -> Unit,
     model: ShareViewModel = viewModel(),
@@ -87,10 +90,11 @@ fun ShareSheet(
     val state = model.state
     var format by rememberSaveable { mutableStateOf(ExportFormat.PDF) }
     var size by rememberSaveable { mutableStateOf(ExportSize.ORIGINAL) }
+    var wordContent by rememberSaveable { mutableStateOf(WordContent.IMAGES) }
     // Not remembered after closing: each recipient usually needs different words.
     var watermark by rememberSaveable { mutableStateOf("") }
     var editingWatermark by rememberSaveable { mutableStateOf(false) }
-    val request = ExportRequest(name, format, size, pages, fileOf, watermark.ifBlank { null })
+    val request = ExportRequest(name, format, size, pages, fileOf, watermark.ifBlank { null }, wordContent, textOf)
 
     // A message from last time is not shown again.
     LaunchedEffect(Unit) { model.reset() }
@@ -166,6 +170,28 @@ fun ShareSheet(
                 fontWeight = FontWeight.Bold,
             )
             Choices(ExportFormat.entries, format, { stringResource(it.label) }, height = 60.dp) { format = it }
+            if (format == ExportFormat.WORD) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        stringResource(R.string.word_content),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Choices(
+                        WordContent.entries,
+                        wordContent,
+                        { stringResource(if (it == WordContent.IMAGES) R.string.word_images else R.string.word_text) },
+                        height = 44.dp,
+                    ) { wordContent = it }
+                    if (wordContent == WordContent.TEXT) {
+                        Text(
+                            stringResource(R.string.word_text_note),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     stringResource(R.string.file_size),

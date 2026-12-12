@@ -30,11 +30,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import id.pribadi.scansaku.R
 
-/** Where to import from. Without [onCamera] the camera choice is left out. */
+/** "Tambah file": where to add files from. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ImportSheet(
-    onCamera: (() -> Unit)?,
+    onCamera: () -> Unit,
     onGallery: () -> Unit,
     onStorage: () -> Unit,
     onDismiss: () -> Unit,
@@ -46,22 +46,20 @@ fun ImportSheet(
                 action()
             }
             Text(
-                stringResource(R.string.import_file),
+                stringResource(R.string.add_file),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(bottom = 4.dp),
             )
-            if (onCamera != null) {
-                Choice(R.drawable.ic_camera, R.string.import_camera, R.string.import_camera_text) {
-                    choose(onCamera)
-                }
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            Choice(R.drawable.ic_camera, R.string.add_scan, R.string.import_camera_text) {
+                choose(onCamera)
             }
-            Choice(R.drawable.ic_gallery, R.string.import_gallery, R.string.import_gallery_text) {
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            Choice(R.drawable.ic_gallery, R.string.add_gallery, R.string.import_gallery_text) {
                 choose(onGallery)
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            Choice(R.drawable.ic_import, R.string.import_storage, R.string.import_storage_text) {
+            Choice(R.drawable.ic_import, R.string.add_storage, R.string.import_storage_text) {
                 choose(onStorage)
             }
         }

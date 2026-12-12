@@ -40,6 +40,7 @@ import id.pribadi.scansaku.R
 import id.pribadi.scansaku.data.Appearance
 import id.pribadi.scansaku.data.Language
 import id.pribadi.scansaku.data.Settings
+import id.pribadi.scansaku.data.UpdateCheck
 import id.pribadi.scansaku.ui.common.MainTab
 import id.pribadi.scansaku.ui.common.MainTabs
 import id.pribadi.scansaku.ui.common.MessageDialog
@@ -65,6 +66,7 @@ fun SettingsScreen(onTab: (MainTab) -> Unit) {
     // Not saved: changing a setting rebuilds the screen, and the sheet should stay closed.
     var sheet by remember { mutableStateOf<Sheet?>(null) }
     var noEmailApp by remember { mutableStateOf(false) }
+    var noBrowser by remember { mutableStateOf(false) }
     // Held here because picking "Light" on a light phone does not rebuild the screen.
     var appearance by remember { mutableStateOf(settings.appearance) }
     val email = stringResource(R.string.contact_email)
@@ -110,7 +112,13 @@ fun SettingsScreen(onTab: (MainTab) -> Unit) {
                 }
             }
             SheetDivider()
-            SettingRow(R.drawable.ic_info, stringResource(R.string.version), version)
+            SettingRow(
+                R.drawable.ic_info,
+                stringResource(R.string.update_check),
+                stringResource(R.string.update_check_text, version),
+            ) {
+                if (!openReleasePage(context)) noBrowser = true
+            }
             SheetDivider()
             Text(
                 "${stringResource(R.string.copyright)}\n${stringResource(R.string.free_notice)}",
@@ -154,6 +162,10 @@ fun SettingsScreen(onTab: (MainTab) -> Unit) {
             }
         }
         null -> Unit
+    }
+
+    if (noBrowser) {
+        MessageDialog(stringResource(R.string.no_browser_app)) { noBrowser = false }
     }
 
     if (noEmailApp) {
@@ -228,4 +240,12 @@ private fun Choice(title: String, text: String?, selected: Boolean, onClick: () 
         }
         if (selected) Icon(painterResource(R.drawable.ic_check), null, tint = color)
     }
+}
+
+/** Opens the release page in the browser. False when the phone has no browser. */
+fun openReleasePage(context: android.content.Context): Boolean = try {
+    context.startActivity(Intent(Intent.ACTION_VIEW, UpdateCheck.RELEASES_URL.toUri()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    true
+} catch (_: ActivityNotFoundException) {
+    false
 }

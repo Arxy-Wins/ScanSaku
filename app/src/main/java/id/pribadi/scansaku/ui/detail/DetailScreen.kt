@@ -65,6 +65,7 @@ import java.io.File
 fun DetailScreen(
     document: Document,
     fileOf: (String) -> File,
+    textOf: (id.pribadi.scansaku.data.Page) -> id.pribadi.scansaku.ocr.PageText?,
     error: Int?,
     /** Shown under the name, or null outside any folder. */
     folderName: String?,
@@ -254,6 +255,7 @@ fun DetailScreen(
             name = document.name,
             pages = chosen,
             fileOf = fileOf,
+            textOf = textOf,
             onDismiss = { sharing = false },
             onSaved = ::announceSaved,
         )

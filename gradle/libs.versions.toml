@@ -10,6 +10,8 @@ serialization = "1.13.0"
 camerax = "1.7.0"
 opencv = "5.1.0"
 junit = "4.13.2"
+mlkitText = "16.0.1"
+commonmark = "0.33.0"
 
 [libraries]
 compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
@@ -27,6 +29,9 @@ camera-camera2 = { module = "androidx.camera:camera-camera2", version.ref = "cam
 camera-lifecycle = { module = "androidx.camera:camera-lifecycle", version.ref = "camerax" }
 camera-view = { module = "androidx.camera:camera-view", version.ref = "camerax" }
 opencv = { module = "org.opencv:opencv", version.ref = "opencv" }
+mlkit-text = { module = "com.google.mlkit:text-recognition", version.ref = "mlkitText" }
+commonmark = { module = "org.commonmark:commonmark", version.ref = "commonmark" }
+commonmark-tables = { module = "org.commonmark:commonmark-ext-gfm-tables", version.ref = "commonmark" }
 junit = { module = "junit:junit", version.ref = "junit" }
 
 [plugins]

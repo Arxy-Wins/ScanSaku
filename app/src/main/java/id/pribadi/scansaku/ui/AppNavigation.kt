@@ -45,6 +45,7 @@ import id.pribadi.scansaku.ui.edit.EditScreen
 import id.pribadi.scansaku.ui.home.HomeScreen
 import id.pribadi.scansaku.ui.home.HomeViewModel
 import id.pribadi.scansaku.ui.settings.SettingsScreen
+import id.pribadi.scansaku.ui.tools.ToolsScreen
 
 private fun AnimatedContentTransitionScope<NavBackStackEntry>.betweenTabs() =
     initialState.destination.route in Routes.TABS && targetState.destination.route in Routes.TABS
@@ -53,6 +54,7 @@ private fun AnimatedContentTransitionScope<NavBackStackEntry>.betweenTabs() =
 object Routes {
     const val HOME = "home"
     const val FILES = "files"
+    const val TOOLS = "tools"
     const val SETTINGS = "settings"
     const val CAMERA = "camera"
     const val CORNERS = "corners"
@@ -67,7 +69,7 @@ object Routes {
     fun folder(folderId: String) = "folder/$folderId"
 
     /** The screens of the bottom menu. */
-    val TABS = setOf(HOME, FILES, SETTINGS)
+    val TABS = setOf(HOME, FILES, TOOLS, SETTINGS)
 
     const val DOCUMENT_ID = "documentId"
     const val DETAIL = "detail/{$DOCUMENT_ID}"
@@ -97,6 +99,7 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
         val route = when (tab) {
             MainTab.HOME -> Routes.HOME
             MainTab.FILES -> Routes.FILES
+            MainTab.TOOLS -> Routes.TOOLS
             MainTab.SETTINGS -> Routes.SETTINGS
         }
         navController.navigate(route) {
@@ -125,23 +128,19 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
     }
 
     // Set while the "Impor file" sheet is open; true if it offers the camera too.
-    var importSheet by rememberSaveable { mutableStateOf<Boolean?>(null) }
-    importSheet?.let { withCamera ->
+    var importSheet by rememberSaveable { mutableStateOf(false) }
+    if (importSheet) {
         ImportSheet(
-            onCamera = if (withCamera) {
-                {
-                    scan.startFor(null)
-                    openCamera()
-                }
-            } else {
-                null
+            onCamera = {
+                scan.startFor(null)
+                openCamera()
             },
             onGallery = {
                 scan.startFor(null)
                 pickFromGallery()
             },
             onStorage = { pickFiles(null) },
-            onDismiss = { importSheet = null },
+            onDismiss = { importSheet = false },
         )
     }
     (imports.page ?: scan.importing)?.let {
@@ -195,7 +194,7 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
                 onResume = ::openCorners,
                 onOpen = { navController.navigate(Routes.detail(it.id)) },
                 onTab = ::openTab,
-                onImport = { importSheet = false },
+                onImport = { importSheet = true },
             )
         }
         composable(Routes.FILES) {
@@ -256,6 +255,7 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
                 }
             }
         }
+        composable(Routes.TOOLS) { ToolsScreen(::openTab) }
         composable(Routes.SETTINGS) { SettingsScreen(::openTab) }
         composable(Routes.MERGE) { entry ->
             MergeScreen(
@@ -319,6 +319,7 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
                 DetailScreen(
                     document = document,
                     fileOf = library.fileOf(id),
+                    textOf = library.textOf(id),
                     error = library.error,
                     folderName = library.folderOf(document)?.name,
                     moves = library.movesFor(id),

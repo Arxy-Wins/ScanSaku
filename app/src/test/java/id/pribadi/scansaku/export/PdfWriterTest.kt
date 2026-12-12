@@ -89,4 +89,49 @@ class PdfWriterTest {
     fun `a document without pages is refused`() {
         assertThrows(IllegalStateException::class.java) { pdfOf() }
     }
+
+    private fun text(vararg lines: String) = id.pribadi.scansaku.ocr.PageText(
+        "k",
+        lines.mapIndexed { i, t ->
+            id.pribadi.scansaku.ocr.TextLine(listOf(id.pribadi.scansaku.ocr.Word(t, 0.1f, 0.1f + i * 0.1f, 0.5f, 0.03f)))
+        },
+    )
+
+    @Test
+    fun `a page with text gets an invisible text layer and a font`() {
+        val output = ByteArrayOutputStream()
+        val writer = PdfWriter(output)
+        writer.addPage(jpeg("a"), 1000, 2000, text("Halo dunia", "kedua (baris)"))
+        writer.addPage(jpeg("b"), 1000, 2000, text("lagi"))
+        writer.finish()
+        val pdf = output.toByteArray().text()
+
+        assertTrue(pdf.contains("3 Tr"))
+        assertTrue(pdf.contains("(Halo dunia) Tj"))
+        assertTrue(pdf.contains("(kedua \\(baris\\)) Tj"))
+        // One font object shared by both pages.
+        assertEquals(1, Regex("/BaseFont /Helvetica").findAll(pdf).count())
+        assertEquals(2, Regex("/Font << /F1").findAll(pdf).count())
+        assertTrue(pdf.trimEnd().endsWith("%%EOF"))
+        // Every object offset in the index points at its own object.
+        val index = pdf.substringAfterLast("startxref").trim().lineSequence().first().toInt()
+        assertTrue(pdf.substring(index).startsWith("xref"))
+    }
+
+    @Test
+    fun `without text the file is exactly what 1_0 wrote`() {
+        val plain = pdfOf(jpeg("a"))
+        val output = ByteArrayOutputStream()
+        PdfWriter(output).apply { addPage(jpeg("a"), 1000, 2000, null); finish() }
+        assertEquals(plain.text(), output.toByteArray().text())
+        val empty = ByteArrayOutputStream()
+        PdfWriter(empty).apply { addPage(jpeg("a"), 1000, 2000, text()); finish() }
+        assertEquals(plain.text(), empty.toByteArray().text())
+    }
+
+    @Test
+    fun `accented letters use the Windows encoding and unknown characters become a question mark`() {
+        val layer = TextLayer.of(text("café 日本"), 600f, 800f)
+        assertTrue(layer.contains("(caf\u00E9 ??) Tj"))
+    }
 }

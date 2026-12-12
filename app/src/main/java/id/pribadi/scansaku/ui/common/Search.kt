@@ -1,5 +1,6 @@
 package id.pribadi.scansaku.ui.common
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -81,7 +82,7 @@ fun SearchField(query: String, onChange: (String) -> Unit, placeholder: String, 
 }
 
 @Composable
-fun NotFound(query: String, onClear: () -> Unit) {
+fun NotFound(query: String, @StringRes text: Int = R.string.not_found_text, onClear: () -> Unit) {
     Column(
         Modifier
             .fillMaxSize()
@@ -97,7 +98,7 @@ fun NotFound(query: String, onClear: () -> Unit) {
             textAlign = TextAlign.Center,
         )
         Text(
-            stringResource(R.string.not_found_text),
+            stringResource(text),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )

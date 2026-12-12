@@ -12,6 +12,11 @@ import id.pribadi.scansaku.data.DocumentRepository
 import id.pribadi.scansaku.data.Folder
 import id.pribadi.scansaku.data.FolderRepository
 import id.pribadi.scansaku.data.Page
+import id.pribadi.scansaku.data.matchesSearch
+import id.pribadi.scansaku.ocr.MlKitPageReader
+import id.pribadi.scansaku.ocr.PageTextStore
+import id.pribadi.scansaku.ocr.TextReader
+import id.pribadi.scansaku.ocr.TitleGuess
 import id.pribadi.scansaku.render.ThumbnailCache
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -22,8 +27,10 @@ import java.io.IOException
 /** The saved documents and the changes made to them. */
 class HomeViewModel(application: Application) : AndroidViewModel(application) {
     val thumbnails = ThumbnailCache(application.cacheDir)
+    private val pageTexts = PageTextStore(application.filesDir)
     private val repository =
-        DocumentRepository(application.filesDir, thumbnails = thumbnails.directory)
+        DocumentRepository(application.filesDir, thumbnails = thumbnails.directory, texts = pageTexts)
+    private val textReader = TextReader(pageTexts, MlKitPageReader())
 
     /** Null until the first read has finished. */
     var documents by mutableStateOf<List<Document>?>(null)
@@ -76,15 +83,49 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             folders = withContext(Dispatchers.IO) { folderRepository.list() }
             documents = withContext(Dispatchers.IO) { repository.list() }
+            readText(documents.orEmpty())
+        }
+    }
+
+    /** Reads the text of pages that need it, quietly in the background (also documents from before 1.5). */
+    private fun readText(list: List<Document>) {
+        viewModelScope.launch(Dispatchers.Default) {
+            textReader.readAll(list, ::fileOf)
+            // A document still carrying its date name gets the title of its first page (FR-066).
+            val renamed = list.filter { it.nameIsDefault }.mapNotNull { document ->
+                val title = TitleGuess.of(pageTexts.read(document.id, document.pages.first()))
+                title?.let { runCatching { repository.nameFromTitle(document.id, it) }.getOrNull() }
+            }
+            val words = list.associate { document ->
+                document.id to document.pages.joinToString(" ") { pageTexts.read(document.id, it)?.fullText.orEmpty() }
+                    .replace('\n', ' ')
+            }
+            withContext(Dispatchers.Main) {
+                searchable = searchable + words
+                if (renamed.isNotEmpty()) {
+                    val byId = renamed.associateBy { it.id }
+                    documents = documents?.map { byId[it.id] ?: it }
+                }
+            }
         }
     }
 
     /** Puts a new or changed document at the top without re-reading everything. */
     fun add(document: Document) {
         documents = listOf(document) + documents.orEmpty().filter { it.id != document.id }
+        readText(listOf(document))
     }
 
+    /** Page text of each document in one line, for searching by content. Filled in the background. */
+    private var searchable by mutableStateOf<Map<String, String>>(emptyMap())
+
+    /** Whether the search [query] finds [document] by its name or by the text of its pages. */
+    fun matches(document: Document, query: String): Boolean =
+        matchesSearch(document.name, searchable[document.id], query)
+
     fun document(id: String): Document? = documents?.find { it.id == id }
+
+    fun textOf(documentId: String): (Page) -> id.pribadi.scansaku.ocr.PageText? = { pageTexts.read(documentId, it) }
 
     fun fileOf(documentId: String): (String) -> File = { repository.file(documentId, it) }
 

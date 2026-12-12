@@ -1,5 +1,8 @@
 package id.pribadi.scansaku.export
 
+/** What a Word file holds: the page pictures (default) or the recognised text, which can be edited. */
+enum class WordContent { IMAGES, TEXT }
+
 enum class ExportFormat(val extension: String, val mimeType: String) {
     PDF("pdf", "application/pdf"),
     WORD("docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"),

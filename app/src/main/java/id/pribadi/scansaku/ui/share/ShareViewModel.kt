@@ -16,6 +16,8 @@ import id.pribadi.scansaku.export.ExportFile
 import id.pribadi.scansaku.export.ExportFormat
 import id.pribadi.scansaku.export.ExportSize
 import id.pribadi.scansaku.export.ShareTarget
+import id.pribadi.scansaku.export.WordContent
+import id.pribadi.scansaku.ocr.PageText
 import id.pribadi.scansaku.export.ShareTargets
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -43,6 +45,8 @@ class ExportRequest(
     val fileOf: (String) -> File,
     /** Text repeated across every exported page, or null for none. */
     val watermark: String? = null,
+    val wordContent: WordContent = WordContent.IMAGES,
+    val textOf: (Page) -> PageText? = { null },
 )
 
 class ShareViewModel(application: Application) : AndroidViewModel(application) {
@@ -105,6 +109,8 @@ class ShareViewModel(application: Application) : AndroidViewModel(application) {
                         request.pages,
                         request.fileOf,
                         request.watermark,
+                        request.wordContent,
+                        request.textOf,
                     ) { page -> state = ExportState.Working(page, total) }
                     deliver(files)
                 } catch (_: IOException) {

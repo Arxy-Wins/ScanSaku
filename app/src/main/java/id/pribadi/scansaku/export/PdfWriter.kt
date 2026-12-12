@@ -1,5 +1,6 @@
 package id.pribadi.scansaku.export
 
+import id.pribadi.scansaku.ocr.PageText
 import id.pribadi.scansaku.render.PageLayout
 import java.io.OutputStream
 import java.util.Locale
@@ -14,13 +15,20 @@ class PdfWriter(private val output: OutputStream) {
     private val pageNumbers = mutableListOf<Int>()
     private var nextNumber = FIRST_FREE_NUMBER
 
+    /** The shared font of the text layers, numbered when the first one needs it. */
+    private var fontNumber = 0
+
     init {
         // The second line has high bytes so tools treat the file as binary.
         write("%PDF-1.4\n%âãÏÓ\n")
     }
 
-    /** [jpeg] must be freshly encoded from the rendered page, without EXIF data. */
-    fun addPage(jpeg: ByteArray, widthPx: Int, heightPx: Int) {
+    /**
+     * [jpeg] must be freshly encoded from the rendered page, without EXIF data. With [text] the page
+     * also carries an invisible text layer, so the words can be searched and selected (FR-063); what
+     * the page looks like does not change.
+     */
+    fun addPage(jpeg: ByteArray, widthPx: Int, heightPx: Int, text: PageText? = null) {
         require(!hasExif(jpeg)) { "Exported images must not carry EXIF data" }
         val image = nextNumber++
         val content = nextNumber++
@@ -38,15 +46,22 @@ class PdfWriter(private val output: OutputStream) {
         val size = PageLayout.pageFor(widthPx, heightPx)
         val width = String.format(Locale.US, "%.2f", size.width)
         val height = String.format(Locale.US, "%.2f", size.height)
-        val draw = "q $width 0 0 $height 0 0 cm /Im0 Do Q"
+        val layer = text?.let { TextLayer.of(it, size.width, size.height) }.orEmpty()
+        if (layer.isNotEmpty() && fontNumber == 0) fontNumber = nextNumber++
+        val draw = "q $width 0 0 $height 0 0 cm /Im0 Do Q" + if (layer.isEmpty()) "" else "\n$layer"
         startObject(content)
-        write("<< /Length ${draw.length} >>\nstream\n$draw\nendstream\nendobj\n")
+        val drawBytes = draw.toByteArray(Charsets.ISO_8859_1)
+        write("<< /Length ${drawBytes.size} >>\nstream\n")
+        write(drawBytes)
+        write("\nendstream\nendobj\n")
 
         startObject(page)
         write(
             "<< /Type /Page /Parent $PAGES 0 R " +
                 "/MediaBox [0 0 $width $height] " +
-                "/Resources << /XObject << /Im0 $image 0 R >> >> /Contents $content 0 R >>\nendobj\n",
+                "/Resources << /XObject << /Im0 $image 0 R >>" +
+                (if (layer.isEmpty()) "" else " /Font << /F1 $fontNumber 0 R >>") +
+                " >> /Contents $content 0 R >>\nendobj\n",
         )
         pageNumbers += page
     }
@@ -54,6 +69,10 @@ class PdfWriter(private val output: OutputStream) {
     /** Writes the page list and index. The caller closes the stream. */
     fun finish() {
         check(pageNumbers.isNotEmpty()) { "A PDF needs at least one page" }
+        if (fontNumber != 0) {
+            startObject(fontNumber)
+            write("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>\nendobj\n")
+        }
         startObject(CATALOG)
         write("<< /Type /Catalog /Pages $PAGES 0 R >>\nendobj\n")
         startObject(PAGES)

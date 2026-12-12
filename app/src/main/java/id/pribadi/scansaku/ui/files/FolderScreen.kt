@@ -101,7 +101,7 @@ fun FolderScreen(
             }
         },
     ) {
-        val found = inside.filter { matchesSearch(it.name, query) }
+        val found = inside.filter { library.matches(it, query) }
         when {
             inside.isEmpty() -> Column(
                 Modifier

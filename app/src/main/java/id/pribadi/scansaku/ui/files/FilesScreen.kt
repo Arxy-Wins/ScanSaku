@@ -79,7 +79,7 @@ fun FilesScreen(
                 Modifier.padding(start = 20.dp, end = 20.dp, top = 10.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                HeaderButton(stringResource(R.string.import_file), Modifier.weight(1f), onImport)
+                HeaderButton(stringResource(R.string.add_file), Modifier.weight(1f), onImport)
                 HeaderButton(stringResource(R.string.create_folder), Modifier.weight(1f)) { creating = true }
             }
         },
@@ -87,7 +87,7 @@ fun FilesScreen(
     ) {
         if (documents == null) return@PanelScreen
         val foundFolders = folders.filter { matchesSearch(it.name, query) }
-        val foundDocuments = documents.filter { matchesSearch(it.name, query) }
+        val foundDocuments = documents.filter { library.matches(it, query) }
         when {
             empty -> Column(
                 Modifier

@@ -27,9 +27,17 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import id.pribadi.scansaku.ui.settings.openReleasePage
+import id.pribadi.scansaku.ui.common.MessageDialog
+import id.pribadi.scansaku.data.UpdateCheck
+import id.pribadi.scansaku.data.Settings
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -81,6 +89,8 @@ fun HomeScreen(
     // With unsaved photos left, "Scan" asks about them instead of mixing them in.
     val startScan = { if (scan.pageCount > 0) askResume = true else onScan() }
 
+    UpdateReminder(blocked = askResume && scan.pageCount > 0)
+
     val documents = library.documents
     var query by rememberSaveable { mutableStateOf("") }
     PanelScreen(
@@ -99,11 +109,10 @@ fun HomeScreen(
         when {
             documents == null -> Unit
             documents.isEmpty() -> Empty(
-                onScan = startScan,
                 onImport = { if (scan.pageCount > 0) askResume = true else onImport() },
             )
             else -> {
-                val found = documents.filter { matchesSearch(it.name, query) }
+                val found = documents.filter { library.matches(it, query) }
                 if (found.isEmpty()) NotFound(query) { query = "" } else LazyColumn(
                     contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 80.dp),
                 ) {
@@ -140,7 +149,7 @@ fun HomeScreen(
 }
 
 @Composable
-private fun Empty(onScan: () -> Unit, onImport: () -> Unit) {
+private fun Empty(onImport: () -> Unit) {
     Column(
         Modifier
             .fillMaxSize()
@@ -160,7 +169,37 @@ private fun Empty(onScan: () -> Unit, onImport: () -> Unit) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
-        PrimaryButton(stringResource(R.string.scan_first), onScan, Modifier.fillMaxWidth())
-        SecondaryButton(stringResource(R.string.import_file), onImport, Modifier.fillMaxWidth())
+        PrimaryButton(stringResource(R.string.add_file), onImport, Modifier.fillMaxWidth())
     }
+}
+
+/** Once a month: asks whether to check for a new version. Both buttons close it until 30 days later. */
+@Composable
+private fun UpdateReminder(blocked: Boolean) {
+    val context = LocalContext.current
+    val settings = remember(context) { Settings(context) }
+    var decided by rememberSaveable { mutableStateOf(false) }
+    val due = remember(context) {
+        val installed = context.packageManager.getPackageInfo(context.packageName, 0).firstInstallTime
+        UpdateCheck.isDue(System.currentTimeMillis(), settings.lastUpdateReminder, installed)
+    }
+    if (!due || decided || blocked) return
+    fun close() {
+        settings.lastUpdateReminder = System.currentTimeMillis()
+        decided = true
+    }
+    var noBrowser by remember { mutableStateOf(false) }
+    AlertDialog(
+        onDismissRequest = ::close,
+        title = { Text(stringResource(R.string.update_check)) },
+        text = { Text(stringResource(R.string.update_reminder_text)) },
+        confirmButton = {
+            TextButton(onClick = {
+                close()
+                if (!openReleasePage(context)) noBrowser = true
+            }) { Text(stringResource(R.string.update_check)) }
+        },
+        dismissButton = { TextButton(onClick = ::close) { Text(stringResource(R.string.later)) } },
+    )
+    if (noBrowser) MessageDialog(stringResource(R.string.no_browser_app)) { noBrowser = false }
 }

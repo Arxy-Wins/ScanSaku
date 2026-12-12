@@ -8,6 +8,8 @@ import android.os.Environment
 import android.provider.MediaStore
 import androidx.core.content.FileProvider
 import id.pribadi.scansaku.data.Page
+import id.pribadi.scansaku.ocr.PageText
+import id.pribadi.scansaku.ocr.Paragraphs
 import id.pribadi.scansaku.render.PageRenderer
 import id.pribadi.scansaku.render.Watermark
 import java.io.ByteArrayOutputStream
@@ -32,6 +34,8 @@ class ExportDelivery(private val context: Context) {
         pages: List<Page>,
         fileOf: (String) -> File,
         watermark: String?,
+        wordContent: WordContent = WordContent.IMAGES,
+        textOf: (Page) -> PageText? = { null },
         onPage: (Int) -> Unit,
     ): List<ExportFile> {
         val names = format.fileNames(name, pages.size)
@@ -49,9 +53,16 @@ class ExportDelivery(private val context: Context) {
                 if (format == ExportFormat.PDF) {
                     val pdf = PdfWriter(output)
                     for (index in pages.indices) {
-                        render(index).let { pdf.addPage(it.bytes, it.width, it.height) }
+                        render(index).let { pdf.addPage(it.bytes, it.width, it.height, textOf(pages[index])) }
                     }
                     pdf.finish()
+                } else if (wordContent == WordContent.TEXT) {
+                    val docx = TextDocxWriter(output)
+                    for (index in pages.indices) {
+                        onPage(index + 1)
+                        docx.addPage(Paragraphs.of(textOf(pages[index])))
+                    }
+                    docx.finish()
                 } else {
                     val docx = DocxWriter(output)
                     for (index in pages.indices) {

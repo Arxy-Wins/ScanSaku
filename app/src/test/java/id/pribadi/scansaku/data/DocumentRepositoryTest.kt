@@ -2,6 +2,7 @@ package id.pribadi.scansaku.data
 
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
@@ -320,5 +321,31 @@ class DocumentRepositoryTest {
         repository().save(saved.copy(name = "../../rahasia"))
 
         assertEquals(listOf(saved.id), File(root, "documents").list()!!.toList())
+    }
+
+    @Test
+    fun `a title replaces an automatic name once and never a chosen one`() {
+        val doc = saved("a")
+        assertTrue(doc.nameIsDefault)
+        val named = repository().nameFromTitle(doc.id, "Surat Usaha")!!
+        assertEquals("Surat Usaha", named.name)
+        assertEquals(doc.updatedAt, named.updatedAt)
+        assertFalse(named.nameIsDefault)
+        // Already replaced: a later title does nothing.
+        assertNull(repository().nameFromTitle(doc.id, "Lain"))
+
+        val other = saved("b")
+        repository().rename(other.id, "Punyaku")
+        assertNull(repository().nameFromTitle(other.id, "Surat Usaha"))
+        assertEquals("Punyaku", repository().get(other.id)!!.name)
+    }
+
+    @Test
+    fun `documents saved before 1_5 keep their name`() {
+        val old = Document("old", "Scan lama", 1, 1, listOf(Page("p", listOf(Side("s", corners)))))
+        File(root, "documents/old").mkdirs()
+        repository().save(old)
+        assertFalse(repository().get("old")!!.nameIsDefault)
+        assertNull(repository().nameFromTitle("old", "Judul"))
     }
 }

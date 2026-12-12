@@ -79,6 +79,8 @@ data class Document(
     val updatedAt: Long,
     val pages: List<Page>,
     val folderId: String? = null,
+    /** True while the name is the automatic date name, so a title read from page 1 may replace it. */
+    val nameIsDefault: Boolean = false,
 ) {
     init {
         require(name.isNotBlank()) { "Document name must not be empty" }
