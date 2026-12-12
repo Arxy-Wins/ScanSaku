@@ -2,6 +2,16 @@
 
 Tulis rencana perubahan di sini **sebelum** mengubah `spec.md`.
 
+## 2026-12-12: format lama .doc dan .ppt tidak dikonversi otomatis (keputusan pemilik)
+
+Pemeriksaan T099: pustaka untuk membaca .doc dan .ppt lama (Apache POI) sangat besar dan memakai `java.awt` yang tidak ada di Android.
+Word, PowerPoint, Google Slides, dan Canva menyimpan atau mengekspor .docx dan .pptx; format lama hanya dari arsip lama. Pemilik memilih
+tidak mendukungnya di 1.5.
+
+- **FR-077** diubah: file .doc, .ppt (dan .xls) yang dipilih untuk alat konversi dilewati dengan pesan "Format lama. Simpan dulu sebagai
+  .docx, .pptx, atau .xlsx, lalu pilih lagi." Tidak ada konversi otomatis. Impor ke tab File (FR-072) tetap menyalin file apa adanya.
+- **T099** ditutup tanpa pustaka; tidak ada tambahan ukuran APK.
+
 ## 2026-12-12: critique HEIC (24/40), semua tujuh temuan; alat konversi menerima banyak file (keputusan pemilik)
 
 Pemilik menjawab critique: boleh pilih banyak file sekaligus, dengan daftar yang bisa ditambah dulu baru dikonversi. Berlaku juga

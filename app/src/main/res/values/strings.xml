@@ -352,4 +352,5 @@
     <string name="convert_note_ppt_pdf">Animasi, grafik, SmartArt, tema, dan catatan pembicara tidak ikut.</string>
     <string name="convert_note_pdf_ppt">Teks di slide tidak bisa diedit, karena tiap slide berisi gambar halaman.</string>
     <string name="convert_note_word_ppt">Pembagian slide ditebak ScanSaku dan bisa berbeda dari harapanmu.</string>
+    <string name="convert_old_format">Format lama. Simpan dulu sebagai .docx, .pptx, atau .xlsx, lalu pilih lagi.</string>
 </resources>

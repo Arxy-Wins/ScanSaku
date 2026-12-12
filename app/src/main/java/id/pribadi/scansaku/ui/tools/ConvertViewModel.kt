@@ -204,11 +204,14 @@ class ConvertViewModel(application: Application) : AndroidViewModel(application)
         val resolver = getApplication<Application>().contentResolver
         val fresh = mutableListOf<BatchInput>()
         var wrong = 0
+        var old = 0
         for (uri in picked) {
             val (name, size) = resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE), null, null, null)
                 ?.use { c -> if (c.moveToFirst()) (c.getString(0) ?: "") to c.getLong(1) else null } ?: ("" to 0L)
-            if (name.substringAfterLast('.', "").lowercase() !in accepted) {
-                wrong++
+            val extension = name.substringAfterLast('.', "").lowercase()
+            if (extension !in accepted) {
+                // An older Office format whose newer one the tool takes: say how to get it instead of just skipping.
+                if (OLD_FORMATS[extension]?.let { it in accepted } == true) old++ else wrong++
                 continue
             }
             val id = uri.toString()
@@ -221,6 +224,7 @@ class ConvertViewModel(application: Application) : AndroidViewModel(application)
         inspect(rows.filter { it.id !in before })
         notice = when {
             refused > 0 -> id.pribadi.scansaku.R.string.convert_limit to emptyList()
+            old > 0 -> id.pribadi.scansaku.R.string.convert_old_format to emptyList()
             wrong > 0 -> id.pribadi.scansaku.R.string.convert_wrong_type to listOf(wrong)
             else -> null
         }
@@ -367,6 +371,7 @@ class ConvertViewModel(application: Application) : AndroidViewModel(application)
     }
 
     private companion object {
+        val OLD_FORMATS = mapOf("doc" to "docx", "ppt" to "pptx", "xls" to "xlsx")
         const val MAX_INPUT_BYTES = 100L * 1024 * 1024
     }
 }
