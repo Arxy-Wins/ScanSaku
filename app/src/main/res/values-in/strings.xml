@@ -309,4 +309,5 @@
     <string name="merge_hint_drag">Tahan lalu seret untuk mengurutkan.</string>
     <string name="merge_go">Gabung %1$d file</string>
     <string name="pages_count">%1$d halaman</string>
+    <string name="convert_note_layout">Susunan halaman bisa sedikit berbeda dari aslinya.</string>
 </resources>

@@ -179,6 +179,7 @@ private fun PickStep(model: ConvertViewModel, conversion: id.pribadi.scansaku.co
                     Text(stringResource(R.string.convert_heic_explain), style = MaterialTheme.typography.bodySmall)
                 }
             }
+            conversion.note?.let { Text(stringResource(it), style = MaterialTheme.typography.bodySmall) }
             if (single != null || merged) {
                 OutlinedTextField(name, { name = it }, label = { Text(stringResource(R.string.convert_result_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
             } else {

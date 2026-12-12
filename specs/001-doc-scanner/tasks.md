@@ -219,7 +219,7 @@ sampai pemilik minta.
 
 - [x] T089 [US15] Tes lalu implementasi pembaca DOCX `SRC/convert/DocxReader.kt` dengan batas di `security.md` aturan 9; tes JVM — tes JVM lulus (pembaca Word: judul, tebal, miring, daftar, tabel, gambar, kode; batas rule 9)
 - [x] T090 [US15] Tes JVM lalu implementasi Word ke Markdown dan Markdown ke Word (commonmark); `security.md` aturan 10 — tes JVM lulus (Word ke Markdown dan Markdown ke Word); layar alat belum ada (T078)
-- [ ] T091 [US15] Word ke PDF dan Markdown ke PDF di `SRC/convert/DocumentToPdf.kt`: tes JVM untuk susunan isi, tes `androidTest` untuk PDF hasilnya; `security.md` aturan 10
+- [ ] T091 [US15] Word ke PDF dan Markdown ke PDF di `SRC/convert/DocumentToPdf.kt`: tes JVM untuk susunan isi, tes `androidTest` untuk PDF hasilnya; `security.md` aturan 10 — SEBAGIAN: `convert/DocumentToPdf.kt` (PdfDocument + StaticLayout, teks asli bisa diblok; judul, tebal, miring, daftar, tabel, kode, gambar, banyak halaman) dan penomoran daftar (`ListLabels`, tes JVM lulus); Word ke PDF dan Markdown ke PDF bisa dibuka dari tab Alat dengan catatan susunan halaman. Build OK, belum diuji di HP; `androidTest` untuk PDF hasilnya belum ada
 
 ### Phase 19b: User Story 16 - PowerPoint (P3)
 

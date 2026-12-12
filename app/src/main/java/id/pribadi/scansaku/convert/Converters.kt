@@ -33,9 +33,11 @@ class Conversion(
     val unavailable: () -> Set<String> = { emptySet() },
     /** Fewest files that make sense: a merge needs two. */
     val minFiles: Int = 1,
+    /** A line shown before starting, e.g. that page layout may differ (string resource). */
+    val note: Int? = null,
 ) {
-    constructor(accepts: Set<String>, format: String, converter: FileConverter) :
-        this(accepts, listOf(format), { converter })
+    constructor(accepts: Set<String>, format: String, converter: FileConverter, note: Int? = null) :
+        this(accepts, listOf(format), { converter }, note = note)
 
     val outputExtension: String get() = formats.first()
 }
@@ -67,6 +69,18 @@ object Converters {
         listOf(ConvertedFile(stem, "md", out))
     }
 
+    val wordToPdf = FileConverter { input, stem, outDir ->
+        val out = File(outDir, "word.pdf")
+        out.outputStream().buffered().use { DocumentToPdf.write(DocxReader.read(input), it) }
+        listOf(ConvertedFile(stem, "pdf", out))
+    }
+
+    val markdownToPdf = FileConverter { input, stem, outDir ->
+        val out = File(outDir, "markdown.pdf")
+        out.outputStream().buffered().use { DocumentToPdf.write(Markdown.parse(input.readBytes()), it) }
+        listOf(ConvertedFile(stem, "pdf", out))
+    }
+
     val markdownToWord = FileConverter { input, stem, outDir ->
         val out = File(outDir, "text.docx")
         out.outputStream().use { DocxBuilder.write(Markdown.parse(input.readBytes()), it) }
@@ -86,6 +100,8 @@ object Converters {
             ImageConvert.ACCEPTS, ImageConvert.FORMATS, { ImageConvert.converter(it) },
             unavailable = { if (HeicSupport.canCreate) emptySet() else setOf("heic") },
         ),
+        id.pribadi.scansaku.ui.tools.Tool.WORD_TO_PDF to Conversion(setOf("docx"), "pdf", wordToPdf, note = id.pribadi.scansaku.R.string.convert_note_layout),
+        id.pribadi.scansaku.ui.tools.Tool.MD_TO_PDF to Conversion(setOf("md", "txt"), "pdf", markdownToPdf),
         id.pribadi.scansaku.ui.tools.Tool.MERGE_PDF to Conversion(
             setOf("pdf"), listOf("pdf"), { PdfTools.single }, PdfTools.merge, minFiles = 2,
         ),
