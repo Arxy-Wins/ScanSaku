@@ -800,3 +800,20 @@ izin baru; hanya urutan, teks, dan satu tombol.
 - **Lembar "Penyimpanan dokumen"** (Pengaturan): lokasi "Documents/ScanSaku", "n dokumen", status "Izin diberikan" atau "Izin belum diberikan",
   dan "Dokumen tetap ada kalau ScanSaku dihapus. Hapus folder ini lewat app File kalau ingin menghapusnya."
 - Draf foto belum disimpan dan teks OCR tetap di penyimpanan privat (FR-078).
+
+## 2026-12-12: tanda tangan digital, penyesuaian teknis saat dikoding (US18)
+
+**Alasan**: pembuktian awal (T111) di JVM dan pilihan yang lebih sederhana ditemukan saat menulis kode. Tidak ada fitur baru.
+
+- **Pustaka**: BouncyCastle 1.72 sudah ikut PdfBox-Android, jadi tidak ada tambahan ukuran APK dan tidak ada pustaka baru.
+- **Tanda tangan**: `ETSI.CAdES.detached` dengan SHA-256 dan atribut ESS signing-certificate-v2, lewat tanda tangan luar PdfBox (`saveIncrementalForExternalSigning`).
+  Tes JVM dengan kunci RSA dan EC buatan membuktikan tanda tangan terbaca utuh, dan berubah bila satu byte diubah atau ada tambahan sesudahnya.
+  Belum dibuktikan: dibuka di Adobe Reader, kunci Android Keystore, Android 10 dan 11 ke atas (butuh HP).
+- **Autentikasi**: memakai layar kunci layar sistem (`KeyguardManager.createConfirmDeviceCredentialIntent`), bukan pustaka biometrik. Karena itu
+  izin `USE_BIOMETRIC` tidak ditambahkan (lebih sedikit izin dari rencana di `security.md` aturan 17). Kunci berlaku 30 detik sesudah
+  konfirmasi dan konfirmasi diminta setiap kali menandatangani, jadi tiap tanda tangan tetap butuh pengguna.
+- **Kotak tanda tangan di halaman (FR-089)**: gambar tanda tangan diratakan lebih dulu seperti rencana; kotak bidang tanda tangan yang
+  bisa diketuk di pembaca PDF tidak dibuat (tanda tangan tidak terlihat sebagai bidang). Tanda tangan tetap tercatat di dalam berkas dan
+  bisa diperiksa di app dan di pembaca PDF. Bisa ditambah nanti.
+- **Tanda tangan kedua (FR-093)**: tanda tangan lama dibuang (bidangnya dihapus) sebelum menandatangani; ini belum bisa diuji di JVM
+  (PdfBox-Android butuh sumber daya Android untuk membuka form) dan masuk daftar uji di HP.
