@@ -225,11 +225,11 @@ sampai pemilik minta.
 
 Nomor T095 sampai T099 dikerjakan sebelum Phase 20 (nomor lama tidak digeser).
 
-- [ ] T095 [US16] Tes JVM lalu implementasi pembaca dan penulis PPTX `SRC/convert/PptxReader.kt` dan `PptxWriter.kt` dengan batas `security.md` aturan 9; file .ppt dan .doc lama lewat T099 (FR-077)
-- [ ] T096 [US16] Tes JVM lalu implementasi PPT ke Word (FR-075) dan Word ke PPT (FR-076)
-- [ ] T097 [US16] Tes `androidTest` lalu implementasi PPT ke PDF (FR-073) di `SRC/convert/DocumentToPdf.kt`
-- [ ] T098 [US16] Tes `androidTest` lalu implementasi PDF ke PPT (FR-074, maks 500 halaman, tulis per halaman) dengan `PdfRenderer`
-- [ ] T099 [US16] Kerjakan sebelum T095: cek pustaka untuk membaca .doc dan .ppt lama (ukuran APK, jalan di Android, teks dan gambar terbaca), lalu implementasi pengubah otomatis ke .docx/.pptx (FR-077); kalau terlalu berat, kabari pemilik
+- [ ] T095 [US16] Tes JVM lalu implementasi pembaca dan penulis PPTX `SRC/convert/PptxReader.kt` dan `PptxWriter.kt` dengan batas `security.md` aturan 9; file .ppt dan .doc lama lewat T099 (FR-077) — SEBAGIAN: `PptxReader` dan `PptxWriter` selesai dengan tes JVM lulus (contoh dari python-pptx, tulis lalu baca ulang, file hasil terbuka di python-pptx); batas rule 9 berlaku; .ppt lama menunggu T099; belum dibuka di PowerPoint sungguhan
+- [ ] T096 [US16] Tes JVM lalu implementasi PPT ke Word (FR-075) dan Word ke PPT (FR-076) — SEBAGIAN: PPT ke Word dan Word ke PPT (`SlideConversion`, tes JVM lulus; `DocxBuilder` kini menulis gambar); dipasang di tab Alat; build OK, belum diuji di HP
+- [ ] T097 [US16] Tes `androidTest` lalu implementasi PPT ke PDF (FR-073) di `SRC/convert/DocumentToPdf.kt` — SEBAGIAN: `SlidesToPdf` (PdfDocument; teks, gambar, letak dari slide) dipasang di tab Alat dengan catatan; build OK, belum diuji di HP
+- [ ] T098 [US16] Tes `androidTest` lalu implementasi PDF ke PPT (FR-074, maks 500 halaman, tulis per halaman) dengan `PdfRenderer` — SEBAGIAN: `PdfToPptx` (satu slide bergambar per halaman, maks 500 halaman, ditulis per slide lewat `PptxWriter.Stream`); build OK, belum diuji di HP
+- [ ] T099 [US16] Kerjakan sebelum T095: cek pustaka untuk membaca .doc dan .ppt lama (ukuran APK, jalan di Android, teks dan gambar terbaca), lalu implementasi pengubah otomatis ke .docx/.pptx (FR-077); kalau terlalu berat, kabari pemilik — SEBAGIAN: BELUM DIKERJAKAN: butuh keputusan pemilik soal pustaka untuk .doc/.ppt lama (Apache POI sangat besar dan memakai API java.awt yang tidak ada di Android); file lama kini ditolak dengan pesan
 
 ### Phase 19c: User Story 17 - Dokumen tetap ada setelah app dihapus (P2)
 

@@ -8,6 +8,7 @@ import java.util.zip.ZipOutputStream
 object DocxBuilder {
     fun write(blocks: List<Block>, output: OutputStream) {
         val body = StringBuilder()
+        val images = mutableListOf<Pair<String, ByteArray>>() // media file name to bytes; relationship id = rId(index + 3)
         val numberings = mutableListOf<Int>() // abstract ids of each w:num; numId = index + 1
         var inList: Boolean? = null
         var currentNum = 0
@@ -32,7 +33,12 @@ object DocxBuilder {
                             body.append("<w:p><w:pPr><w:pStyle w:val=\"Code\"/></w:pPr><w:r><w:t xml:space=\"preserve\">${escape(it)}</w:t></w:r></w:p>")
                         }
                         is Block.Table -> body.append(table(block))
-                        is Block.Image, is Block.ListItem -> Unit
+                        is Block.Image -> {
+                            val name = "image${images.size + 1}.${if (block.extension == "jpeg") "jpg" else block.extension}"
+                            images += name to block.bytes
+                            body.append(picture(images.size, block))
+                        }
+                        is Block.ListItem -> Unit
                     }
                 }
             }
@@ -45,17 +51,46 @@ object DocxBuilder {
                 zip.write(text.toByteArray(Charsets.UTF_8))
                 zip.closeEntry()
             }
-            put("[Content_Types].xml", CONTENT_TYPES)
+            val kinds = images.map { it.first.substringAfterLast('.') }.toSet()
+            put(
+                "[Content_Types].xml",
+                CONTENT_TYPES.replace("</Types>", kinds.joinToString("") { "<Default Extension=\"$it\" ContentType=\"image/${if (it == "jpg") "jpeg" else it}\"/>" } + "</Types>"),
+            )
             put("_rels/.rels", ROOT_RELS)
-            put("word/_rels/document.xml.rels", DOCUMENT_RELS)
+            put(
+                "word/_rels/document.xml.rels",
+                DOCUMENT_RELS.replace(
+                    "</Relationships>",
+                    images.mapIndexed { i, (name, _) -> "<Relationship Id=\"rId${i + 3}\" Type=\"$OFFICE/relationships/image\" Target=\"media/$name\"/>" }.joinToString("") + "</Relationships>",
+                ),
+            )
+            for ((name, bytes) in images) {
+                zip.putNextEntry(ZipEntry("word/media/$name")); zip.write(bytes); zip.closeEntry()
+            }
             put("word/styles.xml", STYLES)
             put("word/numbering.xml", numbering(numberings))
             put(
                 "word/document.xml",
-                "$HEADER<w:document xmlns:w=\"$W\"><w:body>$body<w:sectPr><w:pgSz w:w=\"11906\" w:h=\"16838\"/>" +
+                "$HEADER<w:document xmlns:w=\"$W\" xmlns:r=\"$OFFICE/relationships\" xmlns:wp=\"$WP\" xmlns:a=\"$A\" xmlns:pic=\"$PIC\"><w:body>$body<w:sectPr><w:pgSz w:w=\"11906\" w:h=\"16838\"/>" +
                     "<w:pgMar w:top=\"1440\" w:right=\"1440\" w:bottom=\"1440\" w:left=\"1440\" w:header=\"720\" w:footer=\"720\" w:gutter=\"0\"/></w:sectPr></w:body></w:document>",
             )
         }
+    }
+
+    /** A picture in its own paragraph, scaled to the text width (6 inches) when wider. */
+    private fun picture(number: Int, image: Block.Image): String {
+        val (pw, ph) = ImageSize.of(image.bytes) ?: (400 to 300)
+        val maxWidth = 5486400L
+        var cx = pw * 9525L
+        var cy = ph * 9525L
+        if (cx > maxWidth) { cy = cy * maxWidth / cx; cx = maxWidth }
+        val id = "rId${number + 2}"
+        return "<w:p><w:r><w:drawing><wp:inline distT=\"0\" distB=\"0\" distL=\"0\" distR=\"0\"><wp:extent cx=\"$cx\" cy=\"$cy\"/>" +
+            "<wp:docPr id=\"$number\" name=\"Picture $number\"/><a:graphic><a:graphicData uri=\"$PIC\"><pic:pic>" +
+            "<pic:nvPicPr><pic:cNvPr id=\"$number\" name=\"image$number\"/><pic:cNvPicPr/></pic:nvPicPr>" +
+            "<pic:blipFill><a:blip r:embed=\"$id\"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>" +
+            "<pic:spPr><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"$cx\" cy=\"$cy\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom></pic:spPr>" +
+            "</pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>"
     }
 
     private fun runs(runs: List<Run>): String = runs.joinToString("") { run ->
@@ -111,6 +146,9 @@ object DocxBuilder {
     private const val HEADER = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>"
     private const val W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
     private const val PACKAGE = "http://schemas.openxmlformats.org/package/2006"
+    private const val WP = "http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"
+    private const val A = "http://schemas.openxmlformats.org/drawingml/2006/main"
+    private const val PIC = "http://schemas.openxmlformats.org/drawingml/2006/picture"
     private const val OFFICE = "http://schemas.openxmlformats.org/officeDocument/2006"
 
     private val CONTENT_TYPES = HEADER + "<Types xmlns=\"$PACKAGE/content-types\">" +

@@ -20,32 +20,49 @@ object PptxWriter {
 
     fun write(slides: List<SlideSpec>, output: OutputStream, widthEmu: Long = WIDE_W, heightEmu: Long = WIDE_H) {
         require(slides.isNotEmpty()) { "A presentation needs at least one slide" }
-        ZipOutputStream(output).use { zip ->
-            fun put(name: String, text: String) = zip.putNextEntry(ZipEntry(name)).also {
-                zip.write(text.toByteArray(Charsets.UTF_8)); zip.closeEntry()
+        Stream(output, widthEmu, heightEmu).use { stream ->
+            slides.forEach(stream::addSlide)
+            stream.finish()
+        }
+    }
+
+    /**
+     * Writes one slide at a time, so a long deck (PDF ke PowerPoint, up to 500 pages) never holds all its pictures in memory.
+     * Call [addSlide] for each slide, then [finish]; the caller's stream is closed by [close].
+     */
+    class Stream(output: OutputStream, private val widthEmu: Long = WIDE_W, private val heightEmu: Long = WIDE_H) : AutoCloseable {
+        private val zip = ZipOutputStream(output)
+        private var count = 0
+        private var mediaCount = 0
+        private val extensions = mutableSetOf<String>()
+
+        private fun put(name: String, text: String) {
+            zip.putNextEntry(ZipEntry(name))
+            zip.write(text.toByteArray(Charsets.UTF_8))
+            zip.closeEntry()
+        }
+
+        fun addSlide(spec: SlideSpec) {
+            count++
+            val rels = StringBuilder("<Relationship Id=\"rId1\" Type=\"$REL/slideLayout\" Target=\"../slideLayouts/slideLayout1.xml\"/>")
+            val ids = spec.pictures.mapIndexed { i, (bytes, extension) ->
+                val name = "image${++mediaCount}.$extension"
+                extensions += extension
+                zip.putNextEntry(ZipEntry("ppt/media/$name")); zip.write(bytes); zip.closeEntry()
+                val id = "rId${i + 2}"
+                rels.append("<Relationship Id=\"$id\" Type=\"$REL/image\" Target=\"../media/$name\"/>")
+                id
             }
-            val media = mutableListOf<Pair<String, ByteArray>>()
-            val slideXml = mutableListOf<String>()
-            val slideRels = mutableListOf<String>()
-            for ((index, slide) in slides.withIndex()) {
-                val rels = StringBuilder(
-                    "<Relationship Id=\"rId1\" Type=\"$REL/slideLayout\" Target=\"../slideLayouts/slideLayout1.xml\"/>",
-                )
-                val pictureIds = slide.pictures.map { (bytes, extension) ->
-                    val name = "image${media.size + 1}.$extension"
-                    media += name to bytes
-                    val id = "rId${rels.split("<Relationship ").size}"
-                    rels.append("<Relationship Id=\"$id\" Type=\"$REL/image\" Target=\"../media/$name\"/>")
-                    id
-                }
-                slideXml += slide(slide, pictureIds, widthEmu, heightEmu)
-                slideRels += "$REL_HEADER$rels</Relationships>"
-            }
-            val extensions = media.map { it.first.substringAfterLast('.') }.toSet()
-            put("[Content_Types].xml", contentTypes(slides.size, extensions))
+            put("ppt/slides/slide$count.xml", slide(spec, ids, widthEmu, heightEmu))
+            put("ppt/slides/_rels/slide$count.xml.rels", "$REL_HEADER$rels</Relationships>")
+        }
+
+        fun finish() {
+            require(count > 0) { "A presentation needs at least one slide" }
+            put("[Content_Types].xml", contentTypes(count, extensions))
             put("_rels/.rels", "$REL_HEADER<Relationship Id=\"rId1\" Type=\"$REL/officeDocument\" Target=\"ppt/presentation.xml\"/></Relationships>")
-            put("ppt/presentation.xml", presentation(slides.size, widthEmu, heightEmu))
-            put("ppt/_rels/presentation.xml.rels", presentationRels(slides.size))
+            put("ppt/presentation.xml", presentation(count, widthEmu, heightEmu))
+            put("ppt/_rels/presentation.xml.rels", presentationRels(count))
             put("ppt/slideMasters/slideMaster1.xml", MASTER)
             put(
                 "ppt/slideMasters/_rels/slideMaster1.xml.rels",
@@ -58,21 +75,23 @@ object PptxWriter {
                 "$REL_HEADER<Relationship Id=\"rId1\" Type=\"$REL/slideMaster\" Target=\"../slideMasters/slideMaster1.xml\"/></Relationships>",
             )
             put("ppt/theme/theme1.xml", THEME)
-            slideXml.forEachIndexed { i, xml ->
-                put("ppt/slides/slide${i + 1}.xml", xml)
-                put("ppt/slides/_rels/slide${i + 1}.xml.rels", slideRels[i])
-            }
-            for ((name, bytes) in media) {
-                zip.putNextEntry(ZipEntry("ppt/media/$name")); zip.write(bytes); zip.closeEntry()
-            }
         }
+
+        override fun close() = zip.close()
     }
 
     private fun slide(slide: SlideSpec, pictureIds: List<String>, slideW: Long, slideH: Long): String {
         val shapes = StringBuilder()
         var id = 2
         if (slide.full && slide.pictures.isNotEmpty()) {
-            shapes.append(picture(id++, pictureIds[0], SlideBox(0, 0, slideW, slideH)))
+            val size = ImageSize.of(slide.pictures[0].first)
+            val box = if (size == null) SlideBox(0, 0, slideW, slideH) else {
+                val scale = minOf(slideW.toDouble() / size.first, slideH.toDouble() / size.second)
+                val w = (size.first * scale).toLong()
+                val h = (size.second * scale).toLong()
+                SlideBox((slideW - w) / 2, (slideH - h) / 2, w, h)
+            }
+            shapes.append(picture(id++, pictureIds[0], box))
         } else {
             val margin = EMU_PER_INCH / 2
             val titleBox = SlideBox(margin, margin / 2, slideW - 2 * margin, EMU_PER_INCH)

@@ -349,4 +349,7 @@
     <string name="card_check">Cocokkan dengan kartunya. Hasil baca bisa salah.</string>
     <string name="shrink_smallest">%1$d file sudah paling kecil, tidak ada file baru dibuat.</string>
     <string name="shrink_before_after">Sebelum %1$s, sesudah %2$s</string>
+    <string name="convert_note_ppt_pdf">Animasi, grafik, SmartArt, tema, dan catatan pembicara tidak ikut.</string>
+    <string name="convert_note_pdf_ppt">Teks di slide tidak bisa diedit, karena tiap slide berisi gambar halaman.</string>
+    <string name="convert_note_word_ppt">Pembagian slide ditebak ScanSaku dan bisa berbeda dari harapanmu.</string>
 </resources>

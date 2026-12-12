@@ -99,6 +99,26 @@ object Converters {
         }
     }
 
+    val pptxToPdf = FileConverter { input, stem, outDir ->
+        val out = File(outDir, "slides.pdf")
+        out.outputStream().buffered().use { SlidesToPdf.write(PptxReader.read(input), it) }
+        listOf(ConvertedFile(stem, "pdf", out))
+    }
+
+    val pptxToWord = FileConverter { input, stem, outDir ->
+        val out = File(outDir, "slides.docx")
+        out.outputStream().buffered().use { DocxBuilder.write(SlideConversion.blocksOf(PptxReader.read(input)), it) }
+        listOf(ConvertedFile(stem, "docx", out))
+    }
+
+    val wordToPptx = FileConverter { input, stem, outDir ->
+        val slides = SlideConversion.slidesOf(DocxReader.read(input))
+        if (slides.isEmpty()) throw BatchFailure(FailReason.DAMAGED, "Nothing to put on slides")
+        val out = File(outDir, "word.pptx")
+        out.outputStream().buffered().use { PptxWriter.write(slides, it) }
+        listOf(ConvertedFile(stem, "pptx", out))
+    }
+
     val markdownToWord = FileConverter { input, stem, outDir ->
         val out = File(outDir, "text.docx")
         out.outputStream().use { DocxBuilder.write(Markdown.parse(input.readBytes()), it) }
@@ -124,6 +144,10 @@ object Converters {
             setOf("pdf", "jpg", "jpeg", "png", "docx", "pptx"), listOf("same"), { shrink },
             nameSuffix = " kecil", showSizes = true,
         ),
+        id.pribadi.scansaku.ui.tools.Tool.PPT_TO_PDF to Conversion(setOf("pptx"), "pdf", pptxToPdf, note = id.pribadi.scansaku.R.string.convert_note_ppt_pdf),
+        id.pribadi.scansaku.ui.tools.Tool.PDF_TO_PPT to Conversion(setOf("pdf"), "pptx", PdfToPptx.converter, note = id.pribadi.scansaku.R.string.convert_note_pdf_ppt),
+        id.pribadi.scansaku.ui.tools.Tool.PPT_TO_WORD to Conversion(setOf("pptx"), "docx", pptxToWord),
+        id.pribadi.scansaku.ui.tools.Tool.WORD_TO_PPT to Conversion(setOf("docx"), "pptx", wordToPptx, note = id.pribadi.scansaku.R.string.convert_note_word_ppt),
         id.pribadi.scansaku.ui.tools.Tool.MERGE_PDF to Conversion(
             setOf("pdf"), listOf("pdf"), { PdfTools.single }, PdfTools.merge, minFiles = 2,
         ),

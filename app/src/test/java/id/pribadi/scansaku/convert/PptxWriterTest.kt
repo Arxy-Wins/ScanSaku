@@ -41,9 +41,13 @@ class PptxWriterTest {
     }
 
     @Test
-    fun `a full picture covers the whole slide`() {
+    fun `a full picture fills the slide on its short side and is centred`() {
         val deck = PptxReader.read(write(SlideSpec(pictures = listOf(png to "png"), full = true)))
-        assertEquals(SlideBox(0, 0, PptxWriter.WIDE_W, PptxWriter.WIDE_H), deck.slides.single().pictures.single().box)
+        // 64 x 32 on a 16:9 slide: full height would be 13716000 wide, so it is as wide as the slide and centred upright.
+        val box = deck.slides.single().pictures.single().box!!
+        assertEquals(PptxWriter.WIDE_W, box.width)
+        assertEquals(PptxWriter.WIDE_W / 2, box.height)
+        assertEquals((PptxWriter.WIDE_H - box.height) / 2, box.y)
     }
 
     @Test
