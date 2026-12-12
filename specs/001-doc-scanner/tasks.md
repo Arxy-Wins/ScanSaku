@@ -187,8 +187,8 @@ sampai pemilik minta.
 
 - [x] T072 [US10] Tes `TEST/ocr/PageTextStoreTest.kt`: simpan dan baca; sidik edit berubah saat sudut, coretan, filter, putaran, balik, atau tanda tangan berubah, dan teks lama tidak dikembalikan; hapus halaman menghapus teksnya
 - [x] T073 [US10] Implementasi `SRC/ocr/PageTextStore.kt` dan `SRC/ocr/TextReader.kt` (baca dari hasil `PageRenderer`, antrean di belakang layar, termasuk dokumen lama) sampai T072 lulus; ikuti `security.md` aturan 11 — tes JVM lulus; baca teks lewat ML Kit belum dicoba di HP
-- [ ] T074 [US10] Pilih teks langsung di halaman besar (`SRC/ui/text/`, dipakai `EditScreen.kt`): tahan kata, pegangan geser, "Salin"/"Pilih semua"/"Bagikan", aksi TalkBack, keadaan kosong dan sedang membaca
-- [ ] T075 [US10] Tes lalu implementasi `SRC/ocr/KtpParser.kt` (NIK 16 angka, Nama, Alamat; data contoh karangan, bukan KTP asli) dan tampilannya; salinan ditandai sensitif (`security.md` aturan 12) — SEBAGIAN: `KtpParser.kt` dan tesnya selesai; tampilan "Data kartu" belum
+- [ ] T074 [US10] Pilih teks langsung di halaman besar (`SRC/ui/text/`, dipakai `EditScreen.kt`): tahan kata, pegangan geser, "Salin"/"Pilih semua"/"Bagikan", aksi TalkBack, keadaan kosong dan sedang membaca — SEBAGIAN: model pilihan kata (`ocr/TextSelection.kt`, tes JVM lulus), `ui/text/TextPage.kt` (tahan kata, geser, pegangan, Salin/Pilih semua/Bagikan, aksi TalkBack "Salin semua teks", keadaan membaca dan kosong) dipasang di EditScreen untuk dokumen tersimpan; build OK, belum dilihat dan dicoba di HP (gestur tahan dan seret, tabrakan dengan geser halaman)
+- [ ] T075 [US10] Tes lalu implementasi `SRC/ocr/KtpParser.kt` (NIK 16 angka, Nama, Alamat; data contoh karangan, bukan KTP asli) dan tampilannya; salinan ditandai sensitif (`security.md` aturan 12) — SEBAGIAN: `KtpParser.kt` dan tesnya selesai; tampilan "Data kartu" (`ui/text/CardDataSheet.kt`, salin ditandai sensitif, tombol di EditScreen untuk halaman KTP) dibuat dan build OK, belum dilihat di HP
 
 ### Phase 15: User Story 11 - Alat dasar (P1)
 

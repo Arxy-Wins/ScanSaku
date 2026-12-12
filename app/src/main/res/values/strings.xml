@@ -334,4 +334,17 @@
     <string name="merge_go">Gabung %1$d file</string>
     <string name="pages_count">%1$d halaman</string>
     <string name="convert_note_layout">Susunan halaman bisa sedikit berbeda dari aslinya.</string>
+    <string name="text_hint">Tahan sebuah kata untuk memilih dan menyalin teks di halaman.</string>
+    <string name="text_reading">Membaca teks…</string>
+    <string name="text_none">Tidak ada teks di halaman ini</string>
+    <string name="text_copy">Salin</string>
+    <string name="text_select_all">Pilih semua</string>
+    <string name="text_copied">Teks disalin</string>
+    <string name="text_copy_all">Salin semua teks di halaman</string>
+    <string name="card_data">Data kartu</string>
+    <string name="card_nik">NIK</string>
+    <string name="card_name">Nama</string>
+    <string name="card_address">Alamat</string>
+    <string name="card_unreadable">Tidak terbaca</string>
+    <string name="card_check">Cocokkan dengan kartunya. Hasil baca bisa salah.</string>
 </resources>

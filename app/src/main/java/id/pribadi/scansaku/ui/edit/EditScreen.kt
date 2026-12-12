@@ -28,6 +28,15 @@ import androidx.compose.ui.text.style.TextAlign
 import id.pribadi.scansaku.data.Document
 import id.pribadi.scansaku.ui.common.ConfirmDialog
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.material3.TextButton
+import id.pribadi.scansaku.ocr.KtpFields
+import id.pribadi.scansaku.ocr.KtpParser
+import id.pribadi.scansaku.ocr.PageText
+import id.pribadi.scansaku.ui.text.CardDataSheet
+import id.pribadi.scansaku.ui.text.TextPage
+import kotlinx.coroutines.delay
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -69,10 +78,13 @@ fun EditScreen(
     onDeletePage: (Page) -> Unit,
     onDone: () -> Unit,
     onBack: () -> Unit,
+    /** Recognised text of a page, or null while it is not read yet; null here means no text for this screen (a new scan). */
+    textOf: ((Page) -> PageText?)? = null,
 ) {
     val pager = rememberPagerState { pages.size }
     var tool by rememberSaveable { mutableStateOf<Tool?>(null) }
     var deleting by rememberSaveable { mutableStateOf(false) }
+    var showCard by rememberSaveable { mutableStateOf(false) }
     // The side of a card being worked on.
     var side by rememberSaveable { mutableStateOf<Int?>(null) }
     val current = pages.getOrNull(pager.currentPage)
@@ -169,6 +181,26 @@ fun EditScreen(
                 .fillMaxWidth(),
         ) { index ->
             val page = pages.getOrNull(index) ?: return@HorizontalPager
+            if (textOf != null) {
+                val text by produceState<PageText?>(null, page) {
+                    // The reader works in the background, so ask again for a while.
+                    repeat(15) {
+                        value = textOf(page)
+                        if (value != null) return@produceState
+                        delay(2000)
+                    }
+                }
+                TextPage(
+                    page = page,
+                    fileOf = fileOf,
+                    text = text,
+                    description = stringResource(R.string.page_number, index + 1),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(16.dp),
+                )
+                return@HorizontalPager
+            }
             PageImage(
                 page = page,
                 fileOf = fileOf,
@@ -178,6 +210,24 @@ fun EditScreen(
                     .fillMaxSize()
                     .padding(16.dp),
             )
+        }
+
+        if (textOf != null && current?.type == PageType.KTP) {
+            val fields by produceState<KtpFields?>(null, current) {
+                repeat(15) {
+                    textOf(current)?.let { found ->
+                        value = KtpParser.parse(found.lines.map { line -> line.text })
+                        return@produceState
+                    }
+                    delay(2000)
+                }
+            }
+            TextButton(
+                onClick = { showCard = true },
+                enabled = fields?.isEmpty == false,
+                modifier = Modifier.align(Alignment.CenterHorizontally),
+            ) { Text(stringResource(R.string.card_data), color = Color.White, fontWeight = FontWeight.Bold) }
+            fields?.let { if (showCard) CardDataSheet(it) { showCard = false } }
         }
 
         Row(

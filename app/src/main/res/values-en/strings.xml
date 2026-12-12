@@ -314,4 +314,17 @@
     <string name="merge_go">Merge %1$d files</string>
     <string name="pages_count">%1$d pages</string>
     <string name="convert_note_layout">Page layout may differ slightly from the original.</string>
+    <string name="text_hint">Hold a word to choose and copy text on the page.</string>
+    <string name="text_reading">Reading text…</string>
+    <string name="text_none">No text on this page</string>
+    <string name="text_copy">Copy</string>
+    <string name="text_select_all">Select all</string>
+    <string name="text_copied">Text copied</string>
+    <string name="text_copy_all">Copy all text on the page</string>
+    <string name="card_data">Card data</string>
+    <string name="card_nik">NIK</string>
+    <string name="card_name">Name</string>
+    <string name="card_address">Address</string>
+    <string name="card_unreadable">Not readable</string>
+    <string name="card_check">Check it against the card. The reading can be wrong.</string>
 </resources>

@@ -390,6 +390,7 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
                 document = document,
                 saving = false,
                 error = library.error,
+                textOf = library.textOf(id),
                 onChange = { library.updatePages(id, it) },
                 onDeletePage = { page ->
                     if (document?.pages?.size == 1) {
