@@ -20,7 +20,7 @@ import kotlinx.coroutines.withContext
 /** An import from storage in progress. */
 class ImportViewModel(application: Application) : AndroidViewModel(application) {
     private val importer = FileImporter(application)
-    private val itemImporter = ItemImporter(application, FileItemRepository(application.filesDir))
+    private val itemImporter = ItemImporter(application, FileItemRepository(id.pribadi.scansaku.storage.StorageAccess(application).root))
 
     /** Document that gets the pages, or null for a new one. Set before opening the picker. */
     var target: String? = null

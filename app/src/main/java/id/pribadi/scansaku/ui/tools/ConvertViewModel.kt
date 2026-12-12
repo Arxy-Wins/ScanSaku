@@ -32,7 +32,7 @@ enum class ConvertPhase { PICK, RUNNING, DONE }
 
 /** The shared tool flow (FR-046, FR-095): choose files, convert one by one, show what happened. */
 class ConvertViewModel(application: Application) : AndroidViewModel(application) {
-    private val items = FileItemRepository(application.filesDir)
+    private val items = FileItemRepository(id.pribadi.scansaku.storage.StorageAccess(application).root)
     private val list = BatchList()
     private val uris = mutableMapOf<String, Uri>()
     private var job: Job? = null

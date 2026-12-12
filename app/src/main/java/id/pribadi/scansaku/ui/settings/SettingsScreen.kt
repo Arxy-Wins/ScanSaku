@@ -56,7 +56,7 @@ private val Appearance.label
         Appearance.DARK -> R.string.appearance_dark
     }
 
-private enum class Sheet { APPEARANCE, LANGUAGE }
+private enum class Sheet { APPEARANCE, LANGUAGE, STORAGE }
 
 /** The settings tab: appearance, language, how to reach us, and about the app. */
 @Composable
@@ -69,6 +69,8 @@ fun SettingsScreen(onTab: (MainTab) -> Unit) {
     var noBrowser by remember { mutableStateOf(false) }
     // Held here because picking "Light" on a light phone does not rebuild the screen.
     var appearance by remember { mutableStateOf(settings.appearance) }
+    val storage = remember(context) { id.pribadi.scansaku.storage.StorageAccess(context) }
+    val storageCount = remember(context) { storage.documentCount() }
     val email = stringResource(R.string.contact_email)
     val version = remember(context) {
         context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty()
@@ -98,6 +100,12 @@ fun SettingsScreen(onTab: (MainTab) -> Unit) {
                     else R.string.language_indonesian_short,
                 ),
             ) { sheet = Sheet.LANGUAGE }
+            SheetDivider()
+            SettingRow(
+                R.drawable.ic_folder,
+                stringResource(R.string.storage_setting),
+                stringResource(R.string.storage_setting_value, storageCount),
+            ) { sheet = Sheet.STORAGE }
             SheetDivider()
             SettingRow(
                 R.drawable.ic_mail,
@@ -160,6 +168,24 @@ fun SettingsScreen(onTab: (MainTab) -> Unit) {
                     if (choice != current) settings.language = choice
                 }
             }
+        }
+        Sheet.STORAGE -> OptionsSheet(stringResource(R.string.storage_setting), { sheet = null }) {
+            Text(stringResource(R.string.storage_location), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("Documents/${id.pribadi.scansaku.storage.StorageAccess.FOLDER}", fontWeight = FontWeight.Bold)
+            Text(
+                stringResource(R.string.storage_setting_value, storageCount).substringAfter(" · "),
+                modifier = Modifier.padding(top = 8.dp),
+            )
+            Text(
+                stringResource(if (storage.granted()) R.string.storage_permission_given else R.string.storage_permission_missing),
+                modifier = Modifier.padding(top = 8.dp),
+            )
+            Text(
+                stringResource(R.string.storage_remains),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 12.dp, bottom = 8.dp),
+            )
         }
         null -> Unit
     }

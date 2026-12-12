@@ -365,4 +365,22 @@
     <string name="delete_file_title">Hapus %1$s?</string>
     <string name="delete_file_text">File ini hilang dan tidak bisa dikembalikan. Salinan di Download tetap ada.</string>
     <string name="file_name">Nama file</string>
+    <string name="storage_permission_title">Izinkan akses ke semua file</string>
+    <string name="storage_denied_title">Dokumen belum bisa disimpan</string>
+    <string name="storage_denied_text">ScanSaku butuh izin akses ke semua file untuk menyimpan dokumen di folder Documents/ScanSaku.</string>
+    <string name="storage_step1">1. Tekan Buka pengaturan.</string>
+    <string name="storage_step2">2. Nyalakan "Izinkan akses ke semua file" untuk ScanSaku.</string>
+    <string name="storage_step3">3. Kembali ke ScanSaku.</string>
+    <string name="storage_not_ready">Belum siap? Tutup ScanSaku dan beri izin nanti lewat Pengaturan HP.</string>
+    <string name="moving_title">Memindahkan dokumen</string>
+    <string name="moving_progress">%1$d dari %2$d</string>
+    <string name="moving_wait">Jangan tutup ScanSaku sampai selesai.</string>
+    <string name="moving_failed">Gagal memindahkan dokumen. Dokumen lama tetap aman di ScanSaku.</string>
+    <string name="try_again">Coba lagi</string>
+    <string name="storage_setting">Penyimpanan dokumen</string>
+    <string name="storage_setting_value">Documents/ScanSaku · %1$d dokumen</string>
+    <string name="storage_location">Lokasi</string>
+    <string name="storage_permission_given">Izin diberikan</string>
+    <string name="storage_permission_missing">Izin belum diberikan</string>
+    <string name="storage_remains">Dokumen tetap ada kalau ScanSaku dihapus. Hapus folder ini lewat app File kalau ingin menghapusnya.</string>
 </resources>

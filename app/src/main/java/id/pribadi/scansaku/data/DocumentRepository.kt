@@ -27,14 +27,17 @@ class DocumentRepository(
     /** Most recently changed first. Documents that cannot be read are left out. */
     fun list(): List<Document> =
         root.listFiles().orEmpty()
+            .filter { it.isDirectory && isId(it.name) }
             .mapNotNull { get(it.name) }
             .sortedByDescending { it.updatedAt }
 
     fun get(id: String): Document? {
+        if (!isId(id)) return null
         val metadata = file(id, METADATA)
-        if (!metadata.exists()) return null
+        // The shared folder can be changed by other apps, so the file is checked before it is read (security.md rule 15).
+        if (!metadata.isFile || metadata.length() > MAX_METADATA_BYTES) return null
         return try {
-            storageJson.decodeFromString<Document>(metadata.readText())
+            storageJson.decodeFromString<Document>(metadata.readText()).takeIf { it.id == id }
         } catch (_: IOException) {
             null
         } catch (_: IllegalArgumentException) {
@@ -214,5 +217,10 @@ class DocumentRepository(
 
     private companion object {
         const val METADATA = "doc.json"
+
+        /** A document of 200 pages stays far below this; anything bigger is not ours. */
+        const val MAX_METADATA_BYTES = 2_000_000L
+
+        fun isId(id: String) = id.isNotEmpty() && id.all { it.isLetterOrDigit() || it == '-' }
     }
 }

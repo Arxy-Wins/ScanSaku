@@ -37,7 +37,7 @@ import java.util.UUID
  */
 class ScanViewModel(application: Application) : AndroidViewModel(application) {
     private val drafts = DraftStore(application.filesDir)
-    private val documents = DocumentRepository(application.filesDir)
+    private val documents = DocumentRepository(id.pribadi.scansaku.storage.StorageAccess(application).root)
     private val gallery = GalleryImporter(application)
 
     var draft by mutableStateOf(drafts.read()?.takeIf { it.pages.isNotEmpty() })

@@ -13,7 +13,7 @@ class FolderRepository(
     private val file = File(filesDir, "folders.json")
 
     fun list(): List<Folder> {
-        if (!file.exists()) return emptyList()
+        if (!file.isFile || file.length() > MAX_LIST_BYTES) return emptyList()
         return try {
             storageJson.decodeFromString<List<Folder>>(file.readText())
         } catch (_: IOException) {
@@ -45,6 +45,8 @@ class FolderRepository(
         file.writeAtomically(storageJson.encodeToString(folders))
     }
 }
+
+private const val MAX_LIST_BYTES = 1_000_000L
 
 /** Whether [name] is found by what was typed in a search field. */
 fun matchesSearch(name: String, query: String): Boolean =

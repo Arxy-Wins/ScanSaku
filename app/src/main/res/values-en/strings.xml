@@ -369,4 +369,22 @@
     <string name="delete_file_title">Delete %1$s?</string>
     <string name="delete_file_text">This file is lost and cannot be restored. Copies in Download stay.</string>
     <string name="file_name">File name</string>
+    <string name="storage_permission_title">Allow access to all files</string>
+    <string name="storage_denied_title">Documents cannot be saved yet</string>
+    <string name="storage_denied_text">ScanSaku needs access to all files to keep documents in the Documents/ScanSaku folder.</string>
+    <string name="storage_step1">1. Tap Open settings.</string>
+    <string name="storage_step2">2. Turn on "Allow access to all files" for ScanSaku.</string>
+    <string name="storage_step3">3. Come back to ScanSaku.</string>
+    <string name="storage_not_ready">Not ready? Close ScanSaku and give permission later in the phone settings.</string>
+    <string name="moving_title">Moving documents</string>
+    <string name="moving_progress">%1$d of %2$d</string>
+    <string name="moving_wait">Do not close ScanSaku until it is done.</string>
+    <string name="moving_failed">Could not move the documents. The old ones are still safe in ScanSaku.</string>
+    <string name="try_again">Try again</string>
+    <string name="storage_setting">Document storage</string>
+    <string name="storage_setting_value">Documents/ScanSaku · %1$d documents</string>
+    <string name="storage_location">Location</string>
+    <string name="storage_permission_given">Permission given</string>
+    <string name="storage_permission_missing">Permission not given</string>
+    <string name="storage_remains">Documents stay if ScanSaku is removed. Delete this folder in a file app if you want it gone.</string>
 </resources>

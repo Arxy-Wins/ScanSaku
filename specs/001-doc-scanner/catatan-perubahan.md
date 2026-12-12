@@ -788,3 +788,15 @@ izin baru; hanya urutan, teks, dan satu tombol.
 - **G8**: "Terakhir dipakai" memuat empat alat (tadinya dua).
 - **G9 dan papan 1b**: papan tambahan untuk huruf 200% dan tablet (lebar 600 dp ke atas memakai empat kolom tile); posisi geser
   papan 1b diperiksa dengan render.
+
+## 2026-12-12: teks layar penyimpanan bersama (T103), melengkapi FR-079 sampai FR-081
+
+**Alasan**: `ui.md` memuat layar izin tetapi belum teks layar proses pindah dan lembar "Penyimpanan dokumen". Tidak ada fitur baru.
+
+- **Layar izin** (Android 11 ke atas "Akses semua file"; Android 10 izin penyimpanan lewat dialog sistem): teks di `ui.md`. Di Android 10 tombol
+  "Buka pengaturan" lebih dulu meminta izin lewat dialog sistem; kalau sudah ditolak dua kali, tombol itu membuka pengaturan app.
+- **Layar proses pindah** (hanya bila ada dokumen 1.0 di penyimpanan privat): "Memindahkan dokumen", "n dari m", "Jangan tutup ScanSaku
+  sampai selesai."; gagal: "Gagal memindahkan dokumen. Dokumen lama tetap aman di ScanSaku.", tombol "Coba lagi".
+- **Lembar "Penyimpanan dokumen"** (Pengaturan): lokasi "Documents/ScanSaku", "n dokumen", status "Izin diberikan" atau "Izin belum diberikan",
+  dan "Dokumen tetap ada kalau ScanSaku dihapus. Hapus folder ini lewat app File kalau ingin menghapusnya."
+- Draf foto belum disimpan dan teks OCR tetap di penyimpanan privat (FR-078).

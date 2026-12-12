@@ -24,6 +24,7 @@ import id.pribadi.scansaku.ocr.PageTextStore
 import id.pribadi.scansaku.ocr.TextReader
 import id.pribadi.scansaku.ocr.TitleGuess
 import id.pribadi.scansaku.render.ThumbnailCache
+import id.pribadi.scansaku.storage.StorageAccess
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -34,8 +35,9 @@ import java.io.IOException
 class HomeViewModel(application: Application) : AndroidViewModel(application) {
     val thumbnails = ThumbnailCache(application.cacheDir)
     private val pageTexts = PageTextStore(application.filesDir)
+    private val storage = StorageAccess(application).root
     private val repository =
-        DocumentRepository(application.filesDir, thumbnails = thumbnails.directory, texts = pageTexts)
+        DocumentRepository(storage, thumbnails = thumbnails.directory, texts = pageTexts)
     private val textReader = TextReader(pageTexts, MlKitPageReader())
     private val orientation = OrientationFixer(MlKitOrientationProbe())
 
@@ -50,8 +52,8 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     var folders by mutableStateOf<List<Folder>>(emptyList())
         private set
 
-    private val folderRepository = FolderRepository(application.filesDir, repository)
-    private val itemRepository = FileItemRepository(application.filesDir)
+    private val folderRepository = FolderRepository(storage, repository)
+    private val itemRepository = FileItemRepository(storage)
 
     /** Files made or copied by the tools, most recently changed first. */
     var items by mutableStateOf<List<FileItem>>(emptyList())

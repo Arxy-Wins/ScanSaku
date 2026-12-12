@@ -44,7 +44,7 @@ class FileImporter(private val context: Context) {
                 }
             }
             drafts.save(Draft(CameraMode.MULTI, pages, targetDocumentId))
-            return DocumentRepository(context.filesDir).saveDraft(drafts)
+            return DocumentRepository(id.pribadi.scansaku.storage.StorageAccess(context).root).saveDraft(drafts)
         } catch (_: IOException) {
             throw ImportException(R.string.error_import)
         } finally {

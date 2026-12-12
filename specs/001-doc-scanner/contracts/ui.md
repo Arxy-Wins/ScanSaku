@@ -33,6 +33,11 @@ Huruf Roboto. Area sentuh minimal 48dp. Layar kamera dan edit foto selalu gelap.
   Cek apakah ada versi baru ScanSaku? Pembaruan bisa memuat fitur baru dan perbaikan keamanan. Halaman rilis
   dibuka di browser.", tombol "Nanti" dan "Cek pembaruan".
 - Kosong: "Belum ada dokumen", satu tombol "Tambah file".
+- **File hasil di tab File (papan "FileHasil")**: dokumen scan dan file dari alat atau dari penyimpanan tampil bersama, yang terbaru
+  di atas. Baris file: lencana jenis (huruf minimal 11 sp), nama, "CSV · 4 KB · Hari ini"; ketuk membuka dengan app lain. Titik tiga:
+  "Buka dengan aplikasi lain", "Bagikan", "Simpan ke Download", "Ganti nama", "Pindah ke folder", "Hapus file" (merah). Hapus: "Hapus
+  <nama>?" / "File ini hilang dan tidak bisa dikembalikan. Salinan di Download tetap ada." / "Batal", "Hapus file". Isi folder
+  memuat dokumen dan file bersama; angka di baris folder menghitung keduanya.
 - Cari tidak ketemu (papan 9): `Tidak ada "<kata>"`, tombol "Hapus pencarian".
 
 ## Tambah file

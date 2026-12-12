@@ -28,7 +28,7 @@ class MainActivity : AppCompatActivity() {
         }
         setContent {
             ScanSakuTheme {
-                AppNavigation()
+                id.pribadi.scansaku.ui.storage.StorageGate { AppNavigation() }
             }
         }
     }
