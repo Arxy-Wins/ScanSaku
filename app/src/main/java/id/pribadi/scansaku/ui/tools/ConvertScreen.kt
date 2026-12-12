@@ -181,7 +181,7 @@ private fun PickStep(tool: Tool, model: ConvertViewModel, conversion: id.pribadi
                             }
                     } else Modifier
                     Row(Modifier.fillMaxWidth().then(dragModifier), verticalAlignment = Alignment.CenterVertically) {
-                        TypeBadge(row.name.substringAfterLast('.', ""))
+                        id.pribadi.scansaku.ui.common.FileTypeBadge(row.name.substringAfterLast('.', ""))
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
                             Text(row.name, fontWeight = FontWeight.Bold)
@@ -476,27 +476,6 @@ private fun SignStep(model: ConvertViewModel, suffix: String) {
             dismissLabel = stringResource(R.string.cancel),
             onConfirm = { warn = false; model.start(name) },
             onDismiss = { warn = false },
-        )
-    }
-}
-
-/** The file type of a row (DOCX, PDF, ...) in a small outlined box, so a wrong pick is seen before the run. */
-@Composable
-private fun TypeBadge(extension: String) {
-    val color = MaterialTheme.colorScheme.tertiary
-    Box(
-        Modifier
-            .size(width = 44.dp, height = 52.dp)
-            .border(2.dp, color, RoundedCornerShape(6.dp)),
-        contentAlignment = Alignment.BottomCenter,
-    ) {
-        Text(
-            extension.uppercase().take(4),
-            color = color,
-            fontSize = 11.sp,
-            fontWeight = FontWeight.Bold,
-            maxLines = 1,
-            modifier = Modifier.padding(bottom = 7.dp),
         )
     }
 }

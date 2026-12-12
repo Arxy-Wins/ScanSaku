@@ -9,7 +9,11 @@ import androidx.lifecycle.viewModelScope
 import id.pribadi.scansaku.R
 import id.pribadi.scansaku.data.Document
 import id.pribadi.scansaku.data.DocumentRepository
+import id.pribadi.scansaku.data.FileItem
+import id.pribadi.scansaku.data.FileItemRepository
 import id.pribadi.scansaku.data.Folder
+import id.pribadi.scansaku.data.LibraryEntry
+import id.pribadi.scansaku.data.libraryEntries
 import id.pribadi.scansaku.data.FolderRepository
 import id.pribadi.scansaku.data.Page
 import id.pribadi.scansaku.data.matchesSearch
@@ -44,6 +48,19 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         private set
 
     private val folderRepository = FolderRepository(application.filesDir, repository)
+    private val itemRepository = FileItemRepository(application.filesDir)
+
+    /** Files made or copied by the tools, most recently changed first. */
+    var items by mutableStateOf<List<FileItem>>(emptyList())
+        private set
+
+    /** Documents and files together; empty until the documents have been read. */
+    val entries: List<LibraryEntry> get() = libraryEntries(documents.orEmpty(), items)
+
+    /** Reads the files again, for example after a tool saved a result. */
+    fun refreshItems() {
+        viewModelScope.launch { items = withContext(Dispatchers.IO) { itemRepository.list() } }
+    }
 
     /** The document whose menu asked for merging, until the merge screen has opened. */
     var mergeRequest by mutableStateOf<String?>(null)
@@ -82,6 +99,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     fun refresh() {
         viewModelScope.launch {
             folders = withContext(Dispatchers.IO) { folderRepository.list() }
+            items = withContext(Dispatchers.IO) { itemRepository.list() }
             documents = withContext(Dispatchers.IO) { repository.list() }
             readText(documents.orEmpty())
         }
@@ -155,6 +173,39 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
 
     fun documentsIn(folderId: String): List<Document> = documents.orEmpty().filter { it.folderId == folderId }
 
+    /** Documents and files inside one folder. */
+    fun entriesIn(folderId: String): List<LibraryEntry> = entries.filter { it.folderId == folderId }
+
+    /** Whether the search [query] finds [entry]: a document by name or text, a file by name. */
+    fun matches(entry: LibraryEntry, query: String): Boolean = when (entry) {
+        is LibraryEntry.OfDocument -> matches(entry.document, query)
+        is LibraryEntry.OfFile -> matchesSearch(entry.item.fileName, null, query)
+    }
+
+    fun contentOf(itemId: String): File = itemRepository.content(itemId)
+
+    fun renameItem(itemId: String, name: String) = attempt {
+        val renamed = itemRepository.rename(itemId, name)
+        items = items.map { if (it.id == itemId) renamed else it }.sortedByDescending { it.updatedAt }
+    }
+
+    fun deleteItem(itemId: String) = attempt {
+        itemRepository.delete(itemId)
+        items = items.filter { it.id != itemId }
+    }
+
+    fun moveItem(itemId: String, folderId: String?) = attempt {
+        itemRepository.setFolder(setOf(itemId), folderId)
+        items = items.map { if (it.id == itemId) it.copy(folderId = folderId) else it }
+    }
+
+    /** Creates a folder and moves a file into it. */
+    fun createFolderFor(itemId: String, name: String) = attempt {
+        val folder = folderRepository.create(name)
+        folders = folderRepository.list()
+        moveItem(itemId, folder.id)
+    }
+
     /** Creates a folder and, if given, moves a document into it. */
     fun createFolder(name: String, moveDocument: String? = null) = attempt {
         val folder = folderRepository.create(name)
@@ -170,6 +221,8 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     fun deleteFolder(folderId: String) = attempt {
         folderRepository.delete(folderId)
         folders = folderRepository.list()
+        itemRepository.removeFromFolder(folderId)
+        items = items.map { if (it.folderId == folderId) it.copy(folderId = null) else it }
         documents = documents?.map { if (it.folderId == folderId) it.copy(folderId = null) else it }
     }
 

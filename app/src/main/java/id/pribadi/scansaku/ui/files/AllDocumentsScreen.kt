@@ -15,7 +15,7 @@ import androidx.compose.ui.unit.dp
 import id.pribadi.scansaku.R
 import id.pribadi.scansaku.data.Document
 import id.pribadi.scansaku.data.matchesSearch
-import id.pribadi.scansaku.ui.common.DocumentRow
+import id.pribadi.scansaku.ui.common.EntryRow
 import id.pribadi.scansaku.ui.common.NotFound
 import id.pribadi.scansaku.ui.common.PanelScreen
 import id.pribadi.scansaku.ui.common.SearchField
@@ -31,15 +31,12 @@ fun AllDocumentsScreen(library: HomeViewModel, onBack: () -> Unit, onOpen: (Docu
             SearchField(query, { query = it }, stringResource(R.string.search_documents))
         },
     ) {
-        val found = library.documents.orEmpty().filter { library.matches(it, query) }
+        val found = library.entries.filter { library.matches(it, query) }
         if (found.isEmpty() && query.isNotBlank()) {
             NotFound(query) { query = "" }
         } else {
             LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(20.dp, 8.dp)) {
-                items(found, key = { it.id }) { document ->
-                    DocumentRow(document, library, { onOpen(document) })
-                    SheetDivider()
-                }
+                items(found, key = { it.id }) { entry -> EntryRow(entry, library, onOpen) }
             }
         }
     }

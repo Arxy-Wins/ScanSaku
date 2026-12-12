@@ -120,9 +120,16 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
     }
     val filePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { files ->
         imports.import(files) { document ->
-            library.add(document)
-            scan.startFor(null)
-            navController.navigate(Routes.detail(document.id)) { popUpTo(Routes.HOME) }
+            if (document == null) {
+                // Only files kept as they are: they wait in the File tab.
+                library.refreshItems()
+                openTab(MainTab.FILES)
+            } else {
+                library.add(document)
+                library.refreshItems()
+                scan.startFor(null)
+                navController.navigate(Routes.detail(document.id)) { popUpTo(Routes.HOME) }
+            }
         }
     }
     fun pickFromGallery() = galleryPicker.launch(
@@ -130,7 +137,15 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
     )
     fun pickFiles(targetDocumentId: String?) {
         imports.target = targetDocumentId
-        filePicker.launch(arrayOf("image/jpeg", "image/png", "application/pdf"))
+        filePicker.launch(
+            arrayOf(
+                "image/jpeg", "image/png", "application/pdf",
+                "application/msword", "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                "application/vnd.ms-excel", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                "application/vnd.ms-powerpoint", "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+                "text/csv", "text/markdown", "text/plain", "application/octet-stream",
+            ),
+        )
     }
 
     // Set while the "Impor file" sheet is open; true if it offers the camera too.

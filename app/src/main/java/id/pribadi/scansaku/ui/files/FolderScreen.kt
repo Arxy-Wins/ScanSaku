@@ -35,6 +35,7 @@ import id.pribadi.scansaku.data.Folder
 import id.pribadi.scansaku.data.matchesSearch
 import id.pribadi.scansaku.ui.common.ConfirmDialog
 import id.pribadi.scansaku.ui.common.DocumentRow
+import id.pribadi.scansaku.ui.common.EntryRow
 import id.pribadi.scansaku.ui.common.NameDialog
 import id.pribadi.scansaku.ui.common.NotFound
 import id.pribadi.scansaku.ui.common.OptionsSheet
@@ -59,7 +60,7 @@ fun FolderScreen(
     var menu by rememberSaveable { mutableStateOf(false) }
     var renaming by rememberSaveable { mutableStateOf(false) }
     var deleting by rememberSaveable { mutableStateOf(false) }
-    val inside = library.documentsIn(folder.id)
+    val inside = library.entriesIn(folder.id)
 
     if (adding) {
         AddDocuments(
@@ -128,10 +129,7 @@ fun FolderScreen(
             }
             found.isEmpty() -> NotFound(query) { query = "" }
             else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(20.dp, 8.dp)) {
-                items(found, key = { it.id }) { document ->
-                    DocumentRow(document, library, { onOpen(document) })
-                    SheetDivider()
-                }
+                items(found, key = { it.id }) { entry -> EntryRow(entry, library, onOpen) }
             }
         }
     }

@@ -33,7 +33,7 @@ import id.pribadi.scansaku.data.Folder
 import id.pribadi.scansaku.data.matchesSearch
 import id.pribadi.scansaku.ui.common.ButtonHeight
 import id.pribadi.scansaku.ui.common.ButtonShape
-import id.pribadi.scansaku.ui.common.DocumentRow
+import id.pribadi.scansaku.ui.common.EntryRow
 import id.pribadi.scansaku.ui.common.MainTab
 import id.pribadi.scansaku.ui.common.MainTabs
 import id.pribadi.scansaku.ui.common.NewFolderDialog
@@ -61,7 +61,10 @@ fun FilesScreen(
     var creating by rememberSaveable { mutableStateOf(false) }
     val documents = library.documents
     val folders = library.folders
-    val empty = documents != null && documents.isEmpty() && folders.isEmpty()
+    val entries = library.entries
+    // Files saved by a tool while another tab was open.
+    androidx.compose.runtime.LaunchedEffect(Unit) { library.refreshItems() }
+    val empty = documents != null && entries.isEmpty() && folders.isEmpty()
     val searching = query.isNotBlank()
 
     PanelScreen(
@@ -87,7 +90,7 @@ fun FilesScreen(
     ) {
         if (documents == null) return@PanelScreen
         val foundFolders = folders.filter { matchesSearch(it.name, query) }
-        val foundDocuments = documents.filter { library.matches(it, query) }
+        val foundDocuments = entries.filter { library.matches(it, query) }
         when {
             empty -> Column(
                 Modifier
@@ -124,7 +127,7 @@ fun FilesScreen(
                         if (searching) foundFolders else foundFolders.take(RECENT),
                         key = { "folder-${it.id}" },
                     ) { folder ->
-                        FolderRow(folder, library.documentsIn(folder.id).size) { onOpenFolder(folder) }
+                        FolderRow(folder, library.entriesIn(folder.id).size) { onOpenFolder(folder) }
                     }
                 }
                 if (foundDocuments.isNotEmpty()) {
@@ -137,10 +140,9 @@ fun FilesScreen(
                     }
                     items(
                         if (searching) foundDocuments else foundDocuments.take(RECENT),
-                        key = { "document-${it.id}" },
-                    ) { document ->
-                        DocumentRow(document, library, { onOpenDocument(document) })
-                        SheetDivider()
+                        key = { "entry-${it.id}" },
+                    ) { entry ->
+                        EntryRow(entry, library, onOpenDocument)
                     }
                 }
             }
