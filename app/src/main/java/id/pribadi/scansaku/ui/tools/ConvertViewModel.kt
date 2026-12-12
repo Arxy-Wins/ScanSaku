@@ -161,6 +161,10 @@ class ConvertViewModel(application: Application) : AndroidViewModel(application)
     /** A short-lived message for the screen: a string resource and its arguments. */
     var notice by mutableStateOf<Pair<Int, List<Any>>?>(null)
 
+    /** Result size per input id, for "Sebelum" and "Sesudah" (Kecilkan). */
+    var afterSizes by mutableStateOf<Map<String, Long>>(emptyMap())
+        private set
+
     /** Stored results of the last run, for sharing and saving. */
     private var results: List<FileItem> = emptyList()
 
@@ -182,6 +186,7 @@ class ConvertViewModel(application: Application) : AndroidViewModel(application)
         progress = null
         summary = null
         results = emptyList()
+        afterSizes = emptyMap()
         notice = null
         format = ""
         pagesOf = emptyMap()
@@ -271,8 +276,10 @@ class ConvertViewModel(application: Application) : AndroidViewModel(application)
         phase = ConvertPhase.RUNNING
         job = viewModelScope.launch {
             val app = getApplication<Application>()
-            val namer = ResultNamer(format, items.list().map { it.fileName })
+            val taken = items.list().map { it.fileName }
+            val namers = mutableMapOf<String, ResultNamer>()
             val stored = mutableListOf<FileItem>()
+            val after = mutableMapOf<String, Long>()
             val outcome = runBatch(inputs, onProgress = { progress = it }) { input ->
                 withContext(Dispatchers.IO) {
                     val work = File(app.cacheDir, "convert").apply { mkdirs() }
@@ -288,15 +295,16 @@ class ConvertViewModel(application: Application) : AndroidViewModel(application)
                             app.contentResolver.openInputStream(uri)?.use { s -> source.outputStream().use { s.copyTo(it) } }
                                 ?: throw IOException("Cannot open")
                         }
-                        val stem = if ((single || merge != null) && resultName.isNotBlank()) resultName.trim() else input.name.substringBeforeLast('.', input.name)
+                        val stem = if ((single || merge != null) && resultName.isNotBlank()) resultName.trim() else input.name.substringBeforeLast('.', input.name) + conversion.nameSuffix
                         val converted = if (merge != null) listOf(merge.convert(sources, stem, outDir))
                         else if (currentTool == Tool.SPLIT_PDF) listOf(id.pribadi.scansaku.convert.PdfTools.split(sources.single(), pages, stem, outDir))
                         else conversion.make(format).convert(sources.single(), stem, outDir)
                         converted.map { done ->
-                            val full = namer.next(done.name + "." + done.extension)
+                            val full = namers.getOrPut(done.extension) { ResultNamer(done.extension, taken) }.next(done.name + "." + done.extension)
                             val name = full.removeSuffix("." + done.extension)
                             val item = items.create(name, done.extension, null) { done.file.copyTo(it, overwrite = true) }
                             stored += item
+                            after[input.id] = (after[input.id] ?: 0L) + items.content(item.id).length()
                             item.fileName
                         }
                     } finally {
@@ -306,6 +314,7 @@ class ConvertViewModel(application: Application) : AndroidViewModel(application)
                 }
             }
             results = stored
+            afterSizes = after
             summary = outcome
             progress = null
             phase = ConvertPhase.DONE
@@ -320,12 +329,18 @@ class ConvertViewModel(application: Application) : AndroidViewModel(application)
         ExportFile(item.fileName) { out -> items.content(item.id).inputStream().use { it.copyTo(out) } }
     }
 
-    fun mimeType(): String = when (chosenFormat) {
+    fun mimeType(): String {
+        val kinds = results.map { it.extension }.distinct()
+        return if (kinds.size == 1) mimeOf(kinds.single()) else "*/*"
+    }
+
+    private fun mimeOf(extension: String) = when (extension) {
         "jpg" -> "image/jpeg"
         "png" -> "image/png"
         "csv" -> "text/csv"
         "xlsx" -> "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
         "docx" -> "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        "pptx" -> "application/vnd.openxmlformats-officedocument.presentationml.presentation"
         "md" -> "text/markdown"
         "pdf" -> "application/pdf"
         else -> "application/octet-stream"

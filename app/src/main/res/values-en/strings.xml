@@ -327,4 +327,6 @@
     <string name="card_address">Address</string>
     <string name="card_unreadable">Not readable</string>
     <string name="card_check">Check it against the card. The reading can be wrong.</string>
+    <string name="shrink_smallest">%1$d files are already as small as they get; no new file was made.</string>
+    <string name="shrink_before_after">Before %1$s, after %2$s</string>
 </resources>

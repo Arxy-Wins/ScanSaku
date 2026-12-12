@@ -1,6 +1,7 @@
 package id.pribadi.scansaku.convert
 
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.ImageDecoder
@@ -149,7 +150,7 @@ object ImageConvert {
         }
     }
 
-    private fun decodeKeepingAlpha(file: File): Bitmap = try {
+    internal fun decodeKeepingAlpha(file: File): Bitmap = try {
         ImageDecoder.decodeBitmap(ImageDecoder.createSource(file)) { decoder, info, _ ->
             decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
             val longest = maxOf(info.size.width, info.size.height)
@@ -176,4 +177,40 @@ object ImageConvert {
     }
 
     private const val HEIC_TIMEOUT_MS = 20_000L
+}
+
+/** Kecilkan for pictures (FR-053): same pixel size, JPG compressed harder, PNG stays PNG with its transparency. */
+object ImageShrink : ImageShrinker {
+    private const val SHRINK_QUALITY = 70
+
+    /** For pictures inside Word and PowerPoint. Returns null when the result would not be smaller. */
+    override fun shrink(bytes: ByteArray, extension: String): ByteArray? = try {
+        val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: return null
+        try {
+            val out = java.io.ByteArrayOutputStream()
+            if (extension == "png") bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
+            else bitmap.compress(Bitmap.CompressFormat.JPEG, SHRINK_QUALITY, out)
+            out.toByteArray().takeIf { it.size < bytes.size }
+        } finally {
+            bitmap.recycle()
+        }
+    } catch (_: OutOfMemoryError) {
+        null
+    }
+
+    /** A picture file; an empty list means it cannot get smaller, so no file is made. */
+    val converter = FileConverter { input, stem, outDir ->
+        val kind = ImageConvert.kind(input.extension)
+        val bitmap = if (kind == "png") ImageConvert.decodeKeepingAlpha(input) else PhotoPdf.decode(input)
+        try {
+            val out = File(outDir, "small.$kind")
+            out.outputStream().buffered().use {
+                if (kind == "png") bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
+                else bitmap.compress(Bitmap.CompressFormat.JPEG, SHRINK_QUALITY, it)
+            }
+            if (out.length() >= input.length()) emptyList() else listOf(ConvertedFile(stem, kind, out))
+        } finally {
+            bitmap.recycle()
+        }
+    }
 }

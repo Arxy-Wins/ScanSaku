@@ -98,7 +98,7 @@ private fun PickStep(model: ConvertViewModel, conversion: id.pribadi.scansaku.co
     var warn by rememberSaveable { mutableStateOf(false) }
     val rows = model.rows
     val single = rows.singleOrNull()
-    LaunchedEffect(rows.firstOrNull()?.id) { if (merged && rows.isNotEmpty()) name = rows.first().name.substringBeforeLast('.', rows.first().name) else if (single != null) name = single.name.substringBeforeLast('.', single.name) }
+    LaunchedEffect(rows.firstOrNull()?.id) { if (merged && rows.isNotEmpty()) name = rows.first().name.substringBeforeLast('.', rows.first().name) + conversion.nameSuffix else if (single != null) name = single.name.substringBeforeLast('.', single.name) + conversion.nameSuffix }
     Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (rows.isEmpty()) {
             Spacer(Modifier.weight(1f))
@@ -229,11 +229,30 @@ private fun DoneStep(model: ConvertViewModel, onBack: () -> Unit) {
             stringResource(if (summary.cancelled) R.string.convert_cancelled else R.string.done),
             style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold,
         )
-        Text(
-            if (summary.failed.isEmpty()) stringResource(R.string.convert_saved, summary.outputCount)
-            else stringResource(R.string.convert_partial, summary.done.size, summary.failed.size),
-        )
-        if (summary.skipped.isNotEmpty()) Text(stringResource(R.string.convert_skipped, summary.skipped.size))
+        if (summary.outputCount > 0 || summary.skipped.isEmpty() || summary.failed.isNotEmpty()) {
+            Text(
+                if (summary.failed.isEmpty()) stringResource(R.string.convert_saved, summary.outputCount)
+                else stringResource(R.string.convert_partial, summary.done.size, summary.failed.size),
+            )
+        }
+        if (summary.skipped.isNotEmpty()) {
+            Text(stringResource(if (model.conversion?.showSizes == true) R.string.shrink_smallest else R.string.convert_skipped, summary.skipped.size))
+        }
+        if (model.conversion?.showSizes == true) {
+            summary.done.forEach { done ->
+                val after = model.afterSizes[done.input.id]
+                if (after != null) {
+                    Text(done.input.name, fontWeight = FontWeight.Bold)
+                    Text(
+                        stringResource(
+                            R.string.shrink_before_after,
+                            Formatter.formatShortFileSize(context, done.input.size),
+                            Formatter.formatShortFileSize(context, after),
+                        ),
+                    )
+                }
+            }
+        }
         LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (summary.failed.isNotEmpty()) {
                 item { Text(stringResource(R.string.convert_failed_title), fontWeight = FontWeight.Bold) }

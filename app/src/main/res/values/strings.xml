@@ -347,4 +347,6 @@
     <string name="card_address">Alamat</string>
     <string name="card_unreadable">Tidak terbaca</string>
     <string name="card_check">Cocokkan dengan kartunya. Hasil baca bisa salah.</string>
+    <string name="shrink_smallest">%1$d file sudah paling kecil, tidak ada file baru dibuat.</string>
+    <string name="shrink_before_after">Sebelum %1$s, sesudah %2$s</string>
 </resources>

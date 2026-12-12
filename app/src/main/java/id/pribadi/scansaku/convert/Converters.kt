@@ -33,6 +33,10 @@ class Conversion(
     val unavailable: () -> Set<String> = { emptySet() },
     /** Fewest files that make sense: a merge needs two. */
     val minFiles: Int = 1,
+    /** Added to the default result name ("Scan rapor" becomes "Scan rapor kecil"). */
+    val nameSuffix: String = "",
+    /** Show "Sebelum" and "Sesudah" sizes in the result (Kecilkan). */
+    val showSizes: Boolean = false,
     /** A line shown before starting, e.g. that page layout may differ (string resource). */
     val note: Int? = null,
 ) {
@@ -81,6 +85,20 @@ object Converters {
         listOf(ConvertedFile(stem, "pdf", out))
     }
 
+    /** Kecilkan file: chooses by the kind of the input. An empty result means it cannot get smaller. */
+    val shrink = FileConverter { input, stem, outDir ->
+        when (input.extension.lowercase()) {
+            "pdf" -> PdfShrink.converter.convert(input, stem, outDir)
+            "jpg", "jpeg", "png" -> ImageShrink.converter.convert(input, stem, outDir)
+            "docx", "pptx" -> {
+                val ext = input.extension.lowercase()
+                val out = File(outDir, "small.$ext")
+                if (OfficeShrink.shrink(input, out, ImageShrink)) listOf(ConvertedFile(stem, ext, out)) else emptyList()
+            }
+            else -> throw BatchFailure(FailReason.OTHER, "Unsupported type")
+        }
+    }
+
     val markdownToWord = FileConverter { input, stem, outDir ->
         val out = File(outDir, "text.docx")
         out.outputStream().use { DocxBuilder.write(Markdown.parse(input.readBytes()), it) }
@@ -102,6 +120,10 @@ object Converters {
         ),
         id.pribadi.scansaku.ui.tools.Tool.WORD_TO_PDF to Conversion(setOf("docx"), "pdf", wordToPdf, note = id.pribadi.scansaku.R.string.convert_note_layout),
         id.pribadi.scansaku.ui.tools.Tool.MD_TO_PDF to Conversion(setOf("md", "txt"), "pdf", markdownToPdf),
+        id.pribadi.scansaku.ui.tools.Tool.SHRINK_FILE to Conversion(
+            setOf("pdf", "jpg", "jpeg", "png", "docx", "pptx"), listOf("same"), { shrink },
+            nameSuffix = " kecil", showSizes = true,
+        ),
         id.pribadi.scansaku.ui.tools.Tool.MERGE_PDF to Conversion(
             setOf("pdf"), listOf("pdf"), { PdfTools.single }, PdfTools.merge, minFiles = 2,
         ),
