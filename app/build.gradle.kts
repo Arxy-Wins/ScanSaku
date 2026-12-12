@@ -44,6 +44,10 @@ android {
 
     buildTypes {
         release {
+            // R8 removes unused code and resources: smaller APK, faster start (the dex files were 46 MB unshrunk).
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.findByName("release")
         }
     }
