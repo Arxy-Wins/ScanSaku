@@ -153,6 +153,8 @@ object Converters {
         ),
         // Pisah PDF has its own page-choosing screen; the converter is built from the chosen pages in the flow.
         id.pribadi.scansaku.ui.tools.Tool.SPLIT_PDF to Conversion(setOf("pdf"), "pdf", PdfTools.single),
+        // Tanda tangan gambar has its own steps; the converter is built from the placed signatures in the flow.
+        id.pribadi.scansaku.ui.tools.Tool.SIGN_IMAGE to Conversion(setOf("pdf"), listOf("pdf"), { PdfTools.single }, nameSuffix = " ditandatangani"),
         id.pribadi.scansaku.ui.tools.Tool.PDF_TO_IMAGES to Conversion(
             setOf("pdf"), listOf("jpg", "png"), { PdfImages.converter(it) },
         ),

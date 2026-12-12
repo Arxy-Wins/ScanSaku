@@ -333,4 +333,9 @@
     <string name="convert_note_pdf_ppt">Text on the slides cannot be edited, because each slide holds a picture of the page.</string>
     <string name="convert_note_word_ppt">ScanSaku guesses how to split the slides; it may differ from what you expect.</string>
     <string name="convert_old_format">Old format. Save it as .docx, .pptx, or .xlsx first, then choose it again.</string>
+    <string name="sign_pick_pdf">Choose a PDF</string>
+    <string name="sign_pick_hint">Choose the page to sign.</string>
+    <string name="sign_on_page">Signature on page %1$d</string>
+    <string name="sign_note">This is a pasted picture of a signature, not a digital signature.</string>
+    <string name="sign_save">Save PDF</string>
 </resources>

@@ -329,4 +329,9 @@
     <string name="convert_note_pdf_ppt">Teks di slide tidak bisa diedit, karena tiap slide berisi gambar halaman.</string>
     <string name="convert_note_word_ppt">Pembagian slide ditebak ScanSaku dan bisa berbeda dari harapanmu.</string>
     <string name="convert_old_format">Format lama. Simpan dulu sebagai .docx, .pptx, atau .xlsx, lalu pilih lagi.</string>
+    <string name="sign_pick_pdf">Pilih PDF</string>
+    <string name="sign_pick_hint">Pilih halaman yang mau ditandatangani.</string>
+    <string name="sign_on_page">Tanda tangan di halaman %1$d</string>
+    <string name="sign_note">Ini gambar tanda tangan yang ditempel, bukan tanda tangan digital.</string>
+    <string name="sign_save">Simpan PDF</string>
 </resources>

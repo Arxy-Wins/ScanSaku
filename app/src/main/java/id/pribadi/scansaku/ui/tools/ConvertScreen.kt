@@ -68,6 +68,12 @@ fun ConvertScreen(tool: Tool, model: ConvertViewModel, onBack: () -> Unit) {
     LaunchedEffect(tool) { model.open(tool) }
     val conversion = model.conversion ?: return
     val toolName = stringResource(tool.label)
+    val page = model.signPage
+    if (tool == Tool.SIGN_IMAGE && model.phase == ConvertPhase.PICK && model.signStep == ConvertViewModel.SignStep.SIGNING && page != null) {
+        // The same drawing and placing screen as for photos.
+        id.pribadi.scansaku.ui.edit.SignatureScreen(page, model::signFile, onApply = model::signed, onClose = model::backToPagePick)
+        return
+    }
     PanelScreen(
         header = {
             Row(Modifier.padding(start = 10.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -81,7 +87,11 @@ fun ConvertScreen(tool: Tool, model: ConvertViewModel, onBack: () -> Unit) {
         },
     ) {
         when (model.phase) {
-            ConvertPhase.PICK -> if (tool == Tool.SPLIT_PDF) SplitStep(model) else PickStep(model, conversion)
+            ConvertPhase.PICK -> when (tool) {
+                Tool.SPLIT_PDF -> SplitStep(model)
+                Tool.SIGN_IMAGE -> SignStep(model, conversion.nameSuffix)
+                else -> PickStep(model, conversion)
+            }
             ConvertPhase.RUNNING -> RunningStep(model)
             ConvertPhase.DONE -> DoneStep(model, onBack)
         }
@@ -340,8 +350,7 @@ private fun SplitStep(model: ConvertViewModel) {
 }
 
 @Composable
-private fun PageTile(model: ConvertViewModel, page: Int) {
-    val chosen = page in model.selectedPages
+private fun PageTile(model: ConvertViewModel, page: Int, chosen: Boolean = page in model.selectedPages, onToggle: () -> Unit = { model.togglePage(page) }) {
     val label = stringResource(R.string.split_page, page)
     var picture by androidx.compose.runtime.remember(model.thumbs, page) { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
     LaunchedEffect(model.thumbs, page) {
@@ -353,7 +362,7 @@ private fun PageTile(model: ConvertViewModel, page: Int) {
             .fillMaxWidth()
             .height(150.dp)
             .border(if (chosen) 3.dp else 1.dp, if (chosen) colors.primary else colors.outline, RoundedCornerShape(8.dp))
-            .toggleable(chosen, onValueChange = { model.togglePage(page) })
+            .toggleable(chosen, onValueChange = { onToggle() })
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {
@@ -367,6 +376,62 @@ private fun PageTile(model: ConvertViewModel, page: Int) {
                 .padding(4.dp)
                 .background(if (chosen) colors.primary else colors.surface, RoundedCornerShape(8.dp))
                 .padding(horizontal = 6.dp, vertical = 2.dp),
+        )
+    }
+}
+
+/** Tanda tangan gambar di PDF: choose one page, draw and place signatures, then name and save. */
+@Composable
+private fun SignStep(model: ConvertViewModel, suffix: String) {
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) model.pickSplit(uri) }
+    val file = model.rows.singleOrNull()
+    var name by rememberSaveable { mutableStateOf("") }
+    var warn by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(file?.id) { if (file != null) name = file.name.substringBeforeLast('.', file.name) + suffix }
+    Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (file == null) {
+            Spacer(Modifier.weight(1f))
+            Text(stringResource(R.string.convert_privacy), textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+            PrimaryButton(stringResource(R.string.sign_pick_pdf), { picker.launch(arrayOf("application/pdf")) }, Modifier.fillMaxWidth())
+            Spacer(Modifier.weight(1f))
+        } else if (model.signStep == ConvertViewModel.SignStep.PICK_PAGE) {
+            Text(stringResource(R.string.split_info, file.name, model.pageCount), fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.sign_pick_hint), style = MaterialTheme.typography.bodySmall)
+            androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
+                androidx.compose.foundation.lazy.grid.GridCells.Fixed(3),
+                Modifier.weight(1f),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                gridItems((1..model.pageCount).toList(), key = { it }) { page ->
+                    PageTile(model, page, chosen = page == model.signPageNo, onToggle = { model.signPageNo = page })
+                }
+            }
+            PrimaryButton(stringResource(R.string.next), { model.beginSigning() }, Modifier.fillMaxWidth(), enabled = model.signPageNo != null)
+        } else {
+            Text(stringResource(R.string.split_info, file.name, model.pageCount), fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.sign_on_page, model.signPageNo ?: 1))
+            OutlinedTextField(name, { name = it }, label = { Text(stringResource(R.string.convert_result_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            Text(stringResource(R.string.sign_note), style = MaterialTheme.typography.bodySmall)
+            Spacer(Modifier.weight(1f))
+            PrimaryButton(
+                stringResource(R.string.sign_save),
+                { if (model.signed) warn = true else model.start(name) },
+                Modifier.fillMaxWidth(),
+                enabled = name.isNotBlank(),
+            )
+            SecondaryButton(stringResource(R.string.back), { model.backToPagePick() }, Modifier.fillMaxWidth())
+        }
+        model.notice?.let { (res, args) -> Text(stringResource(res, *args.toTypedArray()), color = MaterialTheme.colorScheme.error) }
+    }
+    if (warn) {
+        id.pribadi.scansaku.ui.common.ConfirmDialog(
+            title = stringResource(R.string.signed_title),
+            text = stringResource(R.string.signed_text),
+            confirmLabel = stringResource(R.string.signed_confirm),
+            dismissLabel = stringResource(R.string.cancel),
+            onConfirm = { warn = false; model.start(name) },
+            onDismiss = { warn = false },
         )
     }
 }

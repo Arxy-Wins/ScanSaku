@@ -94,6 +94,54 @@ class ConvertViewModel(application: Application) : AndroidViewModel(application)
     /** True when the listed PDFs include one with a digital signature that merging would remove. */
     val anySigned: Boolean get() = rows.any { it.id in signedIds }
 
+    /** Tanda tangan gambar: which step, the chosen page (1-based), and the page as the signature screen sees it. */
+    enum class SignStep { PICK_PAGE, SIGNING, NAME }
+
+    var signStep by mutableStateOf(SignStep.PICK_PAGE)
+        private set
+    var signPageNo by mutableStateOf<Int?>(null)
+    var signPage by mutableStateOf<id.pribadi.scansaku.data.Page?>(null)
+        private set
+
+    private fun signDir() = File(getApplication<Application>().cacheDir, "convert/sign")
+
+    fun signFile(name: String) = File(signDir(), name)
+
+    /** Draws the chosen page into a picture and opens the signature screen on it. */
+    fun beginSigning() {
+        val number = signPageNo ?: return
+        viewModelScope.launch {
+            try {
+                val page = withContext(Dispatchers.IO) {
+                    signDir().deleteRecursively()
+                    signDir().mkdirs()
+                    val side = id.pribadi.scansaku.data.Side(
+                        java.util.UUID.randomUUID().toString(),
+                        listOf(
+                            id.pribadi.scansaku.data.Point(0f, 0f), id.pribadi.scansaku.data.Point(1f, 0f),
+                            id.pribadi.scansaku.data.Point(1f, 1f), id.pribadi.scansaku.data.Point(0f, 1f),
+                        ),
+                    )
+                    id.pribadi.scansaku.convert.PdfSign.renderPage(splitCopy(), number - 1, signFile(side.fileName))
+                    id.pribadi.scansaku.data.Page(java.util.UUID.randomUUID().toString(), listOf(side))
+                }
+                signPage = page
+                signStep = SignStep.SIGNING
+            } catch (e: IOException) {
+                notice = id.pribadi.scansaku.R.string.fail_unreadable to emptyList()
+            }
+        }
+    }
+
+    fun signed(page: id.pribadi.scansaku.data.Page) {
+        signPage = page
+        signStep = SignStep.NAME
+    }
+
+    fun backToPagePick() {
+        signStep = SignStep.PICK_PAGE
+    }
+
     private fun splitCopy() = File(getApplication<Application>().cacheDir, "convert/split-view.pdf")
 
     /** Pisah PDF takes one PDF; this replaces any earlier choice and reads its pages. */
@@ -191,6 +239,10 @@ class ConvertViewModel(application: Application) : AndroidViewModel(application)
         format = ""
         pagesOf = emptyMap()
         signedIds = emptySet()
+        signDir().deleteRecursively()
+        signStep = SignStep.PICK_PAGE
+        signPageNo = null
+        signPage = null
         thumbs?.close()
         thumbs = null
         pageCount = 0
@@ -277,6 +329,8 @@ class ConvertViewModel(application: Application) : AndroidViewModel(application)
         val single = inputs.size == 1
         val format = chosenFormat
         val pages = selectedPages
+        val signedPageNo = signPageNo
+        val signed = signPage?.signatures.orEmpty()
         phase = ConvertPhase.RUNNING
         job = viewModelScope.launch {
             val app = getApplication<Application>()
@@ -301,7 +355,11 @@ class ConvertViewModel(application: Application) : AndroidViewModel(application)
                         }
                         val stem = if ((single || merge != null) && resultName.isNotBlank()) resultName.trim() else input.name.substringBeforeLast('.', input.name) + conversion.nameSuffix
                         val converted = if (merge != null) listOf(merge.convert(sources, stem, outDir))
-                        else if (currentTool == Tool.SPLIT_PDF) listOf(id.pribadi.scansaku.convert.PdfTools.split(sources.single(), pages, stem, outDir))
+                        else if (currentTool == Tool.SIGN_IMAGE) {
+                            val out = File(outDir, "signed.pdf")
+                            id.pribadi.scansaku.convert.PdfSign.apply(sources.single(), (signedPageNo ?: 1) - 1, signed, ::signFile, out)
+                            listOf(id.pribadi.scansaku.convert.ConvertedFile(stem, "pdf", out))
+                        } else if (currentTool == Tool.SPLIT_PDF) listOf(id.pribadi.scansaku.convert.PdfTools.split(sources.single(), pages, stem, outDir))
                         else conversion.make(format).convert(sources.single(), stem, outDir)
                         converted.map { done ->
                             val full = namers.getOrPut(done.extension) { ResultNamer(done.extension, taken) }.next(done.name + "." + done.extension)
