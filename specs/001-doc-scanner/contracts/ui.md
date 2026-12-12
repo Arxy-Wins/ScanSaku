@@ -9,6 +9,7 @@ halaman canvas "1.5".
 |---|---|---|
 | Utama | `#2563EB` | `#8AB4FF` |
 | Teks di atas utama | `#FFFFFF` | `#06204D` |
+| Teks biru (teks, tautan, ikon di atas permukaan; `tertiary` di tema) | `#1D4ED8` | `#8AB4FF` |
 | Latar | `#E8F0FE` | `#0F1625` |
 | Permukaan | `#FFFFFF` | `#1B2436` |
 | Teks | `#141414` | `#E6EAF2` |
@@ -138,6 +139,7 @@ Huruf Roboto. Area sentuh minimal 48dp. Layar kamera dan edit foto selalu gelap.
 | Tutup layar alat, ada perubahan | "Buang perubahan?" / "Perubahan belum diterapkan dan akan hilang." Tombol "Lanjut edit" / "Buang" |
 | Hapus dokumen | "Hapus <nama>?" / "Dokumen dan n halamannya hilang dan tidak bisa dikembalikan." |
 | Hapus folder | "Hapus folder <nama>?" / "n dokumen di dalamnya tidak ikut terhapus. Semuanya dipindah ke luar folder." |
+| Kembali dari alat konversi, sudah ada file di daftar | "Keluar dari alat ini?" / "File yang sudah kamu pilih akan hilang dari daftar." Tombol "Tetap di sini" / "Keluar". Berlaku juga untuk gerakan kembali sistem. Daftar kosong, layar Proses, dan layar Hasil tidak bertanya |
 | Keluar kamera | "Buang n foto?" / "Foto belum disimpan menjadi dokumen. Kalau keluar sekarang, fotonya hilang." |
 | Izin kamera ditolak | "Kamera belum diizinkan"; tombol "Buka pengaturan", "Galeri", "Impor file saja" |
 | PDF gagal dibuka | "PDF ini tidak bisa dibuka. Mungkin rusak atau berpassword." |
@@ -156,13 +158,19 @@ Huruf Roboto. Area sentuh minimal 48dp. Layar kamera dan edit foto selalu gelap.
 - Judul "Alat". Di bawahnya kolom "Cari alat" (memfilter nama alat dan format file; contoh "excel" menampilkan "Excel ke CSV" dan
   "CSV ke Excel"). Tanpa hasil: `Tidak ada "paspor"`, "Coba kata lain. Pencarian melihat nama alat.", tombol
   "Hapus pencarian".
-- Enam kelompok (grid dua kolom, paling banyak empat alat; tile "Ubah gambar" bersubjudul "JPG · PNG · HEIC"):
-  - "Foto dan gambar": "Foto ke PDF", "PDF ke Gambar", "Ubah gambar".
-  - "Word dan teks": "Word ke PDF", "Word ke Markdown", "Markdown ke PDF", "Markdown ke Word".
-  - "Tabel": "Excel ke CSV", "CSV ke Excel".
-  - "Presentasi": "PPT ke PDF", "PDF ke PPT", "PPT ke Word", "Word ke PPT".
-  - "Alat file": "Gabung PDF", "Pisah PDF", "Kecilkan file".
-  - "Tanda tangan": "Tanda tangan gambar", "Tanda tangan digital", "Periksa tanda tangan".
+- "Terakhir dipakai" (2026-12-12): di atas kelompok, empat alat yang terakhir dibuka (tile sama). Hanya tampil bila kolom cari kosong dan
+  sudah pernah membuka alat.
+- Enam kelompok menurut pemakaian (grid dua kolom; empat kolom di layar selebar 600 dp ke atas; paling banyak empat alat per kelompok). Semua 19 alat selalu terlihat, tanpa tombol atau lipatan "Lainnya" (keputusan pemilik, 2026-12-12). **Setiap tile punya subjudul satu baris** (keterangan masukan) dan dua tile sebaris selalu sama tinggi. Judul kelompok dibaca pembaca layar sebagai judul; tile adalah tombol:
+  - "Foto dan gambar": "Foto ke PDF" (subjudul "Foto dari galeri"), "PDF ke Gambar" ("Tiap halaman jadi gambar"), "Ubah gambar" (subjudul "JPG · PNG · HEIC").
+  - "Word dan teks": "Word ke PDF", "Word ke Markdown" (keduanya "File .docx"), "Markdown ke PDF", "Markdown ke Word" (keduanya "File .md atau .txt").
+  - "PDF dan ukuran" (tadinya "Alat file"): "Gabung PDF" (subjudul "PDF dari penyimpanan"), "Pisah PDF" ("Ambil halaman pilihan"), "Kecilkan file" (subjudul "File dari penyimpanan").
+  - "Tabel": "Excel ke CSV" ("File .xlsx"), "CSV ke Excel" ("File .csv").
+  - "Presentasi": "PPT ke PDF", "PPT ke Word" ("File .pptx"), "PDF ke PPT" ("File .pdf"), "Word ke PPT" ("File .docx").
+  - "Tanda tangan": "Tanda tangan gambar" (subjudul "Gambar di halaman PDF"), "Tanda tangan digital" ("Sertifikat .p12 atau .pfx"), "Periksa tanda tangan" ("PDF yang sudah ditandatangani").
+- **Ilustrasi tile (papan "Konverter", disetujui 2026-12-12; tanpa animasi, 2026-12-12)**: tiap tile punya gambar diam 76×44 dp di
+  atas nama: ikon file asal, panah, ikon file hasil, dengan lencana format (mis. JPG → PDF). Digambar dengan kode (tanpa berkas
+  gambar atau pustaka baru). Di tile (76 dp) lencana tanpa huruf, hanya warna; di ukuran besar berhuruf. Layar Pilih file, Proses, dan Hasil memuat gambar alat yang sama berukuran 220×128 dp. Pembaca layar
+  mengabaikan gambar.
 - **Pisah PDF (FR-052, papan GabungPisah layar 3)**: satu PDF. "Pilih file" lalu tampil "<nama>.pdf · 9 halaman", petunjuk "Ketuk
   halaman yang mau diambil.", tombol teks "Pilih semua", "Kosongkan", "Pilih file", kotak gambar kecil tiga kolom (nomor di pojok, ✓ dan
   bingkai tebal bila dipilih; pembaca layar: "Halaman n"), kolom "Nama hasil", tombol "Ambil 3 halaman" (nonaktif bila belum ada yang
@@ -170,12 +178,13 @@ Huruf Roboto. Area sentuh minimal 48dp. Layar kamera dan edit foto selalu gelap.
 - **Banyak file (FR-095)**, berlaku di semua alat konversi (bukan Pisah PDF, Tanda tangan gambar, Tanda tangan digital,
   Periksa tanda tangan):
   - Layar pilih: tombol "Pilih file" (bisa pilih banyak sekaligus). Sesudahnya tampil **daftar file**: tiap baris berisi
-    lencana jenis, nama, besar, dan tombol hapus ("Hapus <nama>"); di bawah daftar "+ Tambah file" (pilihan banyak lagi) dan
+    lencana jenis (huruf minimal 11 sp), nama, besar, dan tombol hapus ("Hapus <nama>", ikon silang gambar, bukan karakter teks; lencana: kotak 44×52 dp bergaris biru "Teks biru" berisi huruf jenis berkas, mis. DOCX; bila satu file dibuang muncul pesan "File dibuang" dengan tombol "Urungkan" beberapa detik yang mengembalikannya ke tempat semula); di bawah daftar "+ Tambah file" (pilihan banyak lagi) dan
     ringkasan "3 file · 8,2 MB". Maksimal 50; melewati itu: "Paling banyak 50 file sekali jalan."
   - Satu file: kolom "Nama hasil". Banyak file: kolom diganti keterangan "Hasil memakai nama asli tiap file."
   - Tombol mulai memuat jumlah: "Ubah 3 file ke JPG", "Ubah ke PDF"; nonaktif kalau daftar kosong.
   - Proses: "Mengubah 3 dari 12", nama file yang sedang diproses, bar kemajuan, tombol "Batal" ("Yang sudah selesai tetap
     tersimpan.").
+  - Semua layar Hasil punya tombol "Lihat di tab File" (membuka tab File) di antara "Simpan ke Download" dan "Kembali".
   - Hasil: "Selesai" dan "12 gambar tersimpan di tab File." atau, kalau ada yang gagal, "10 berhasil, 2 gagal" dengan daftar
     gagal (nama dan alasan: "Rusak", "Berpassword", "Tidak bisa dibaca di HP ini", "Terlalu besar") dan "Bagikan", "Simpan ke
     Download" untuk semua hasil. File yang dilewati disebut: "1 file sudah berformat JPG, dilewati."
@@ -222,7 +231,8 @@ Huruf Roboto. Area sentuh minimal 48dp. Layar kamera dan edit foto selalu gelap.
 
 ## Tanda tangan digital (1.5, papan `TtdDigital`, `TtdDigitalGalat`, `PeriksaTtd`; disetujui pemilik 2026-12-12)
 Teks Indonesia; Inggris di `values-en/strings.xml`. Teks tidak pernah memakai kata "sah" dan tidak menyebut nama penyedia sertifikat.
-- **Belum ada sertifikat**: judul "Tanda tangan digital", "Impor sertifikatmu", "ScanSaku tidak menyediakan sertifikat. Impor
+- **Belum ada sertifikat**: judul "Tanda tangan digital", baris pertama "Tanda tangan digital membuktikan PDF tidak diubah sejak kamu
+  menandatanganinya.", "Impor sertifikatmu", "ScanSaku tidak menyediakan sertifikat. Impor
   berkas .p12 atau .pfx milikmu. Kuncinya disimpan di HP ini dan tidak bisa dikeluarkan lagi.", "Sertifikat didapat dari penyedia
   sertifikat elektronik, bukan dari ScanSaku.", tombol "Pilih berkas sertifikat" (file picker).
 - **Sandi**: judul "Impor sertifikat", baris berkas (nama dan besar), kolom "Sandi sertifikat" dengan tombol mata, "Sandi hanya dipakai
@@ -252,7 +262,8 @@ Teks Indonesia; Inggris di `values-en/strings.xml`. Teks tidak pernah memakai ka
 - **Periksa tanda tangan**: "Periksa PDF yang kamu terima", "Pilih PDF, lalu ScanSaku memeriksa apakah tanda tangan digitalnya masih utuh.
   Diperiksa di HP ini, tidak dikirim ke mana pun.", tombol "Pilih PDF" (file picker, bukan Tambah file); "Memeriksa…".
 - **Hasil periksa** (empat keadaan, per penandatangan bila lebih dari satu: "2 tanda tangan digital"):
-  - "Tidak berubah sejak ditandatangani": Penandatangan, Penerbit + "Dikenal di HP ini" atau "Belum dikenal di HP ini", "Tanggal di tanda
+  - "Tidak berubah sejak ditandatangani": Penandatangan, Penerbit + "Dikenal di HP ini" atau "Belum dikenal di HP ini" (satu baris penjelasan: "Dikenal berarti penerbit sertifikatnya ada di daftar tepercaya
+    HP ini."), "Tanggal di tanda
     tangan" ("Menurut jam HP penandatangan"), Algoritma "SHA-256", baris "Belum dicek": "Pencabutan sertifikat dan cap waktu" ("Pencabutan
     sertifikat tidak dicek, dan tanda tangan tidak punya cap waktu, karena app tanpa internet."), tombol "Pilih PDF lain". Penerbit belum
     dikenal: tombol "Tambah penerbit tepercaya".

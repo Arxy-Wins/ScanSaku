@@ -146,6 +146,10 @@
     <string name="discard_changes_title">Buang perubahan?</string>
     <string name="discard_changes_text">Perubahan belum diterapkan dan akan hilang.</string>
     <string name="keep_editing">Lanjut edit</string>
+    <string name="leave_tool_title">Keluar dari alat ini?</string>
+    <string name="leave_tool_text">File yang sudah kamu pilih akan hilang dari daftar.</string>
+    <string name="stay_here">Tetap di sini</string>
+    <string name="leave">Keluar</string>
     <string name="delete_page">Hapus halaman</string>
     <string name="delete_page_title">Hapus halaman %1$d?</string>
     <string name="delete_page_text">Halaman ini hilang dari %1$s dan tidak bisa dikembalikan.</string>
@@ -253,8 +257,15 @@
     <string name="group_word">Word dan teks</string>
     <string name="group_tables">Tabel</string>
     <string name="group_slides">Presentasi</string>
-    <string name="group_files">Alat file</string>
+    <string name="group_files">PDF dan ukuran</string>
     <string name="group_sign">Tanda tangan</string>
+    <string name="tool_sub_photo_to_pdf">Foto dari galeri</string>
+    <string name="tool_sub_convert_image">JPG · PNG · HEIC</string>
+    <string name="tool_sub_merge_pdf">PDF dari penyimpanan</string>
+    <string name="tool_sub_shrink_file">File dari penyimpanan</string>
+    <string name="tool_sub_sign_image">Gambar di halaman PDF</string>
+    <string name="recent_tools">Terakhir dipakai</string>
+    <string name="show_in_files">Lihat di tab File</string>
     <string name="search_tools">Cari alat</string>
     <string name="tools_not_found_text">Coba kata lain. Pencarian melihat nama alat.</string>
     <string name="word_content">Isi file Word</string>
@@ -334,4 +345,15 @@
     <string name="sign_on_page">Tanda tangan di halaman %1$d</string>
     <string name="sign_note">Ini gambar tanda tangan yang ditempel, bukan tanda tangan digital.</string>
     <string name="sign_save">Simpan PDF</string>
+    <string name="tool_sub_pdf_to_images">Tiap halaman jadi gambar</string>
+    <string name="tool_sub_docx">File .docx</string>
+    <string name="tool_sub_md">File .md atau .txt</string>
+    <string name="tool_sub_xlsx">File .xlsx</string>
+    <string name="tool_sub_csv">File .csv</string>
+    <string name="tool_sub_pptx">File .pptx</string>
+    <string name="tool_sub_pdf">File .pdf</string>
+    <string name="tool_sub_split_pdf">Ambil halaman pilihan</string>
+    <string name="tool_sub_sign_digital">Sertifikat .p12 atau .pfx</string>
+    <string name="tool_sub_verify_signature">PDF yang sudah ditandatangani</string>
+    <string name="file_removed">File dibuang</string>
 </resources>

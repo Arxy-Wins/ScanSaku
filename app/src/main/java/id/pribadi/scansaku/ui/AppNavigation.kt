@@ -270,7 +270,7 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
         }
         composable(Routes.CONVERT) { entry ->
             val tool = Tool.entries.find { it.name == entry.arguments?.getString("tool") }
-            if (tool != null) ConvertScreen(tool, convertModel) { navController.popBackStack() }
+            if (tool != null) ConvertScreen(tool, convertModel, onBack = { navController.popBackStack() }, onShowFiles = { openTab(MainTab.FILES) })
         }
         composable(Routes.SETTINGS) { SettingsScreen(::openTab) }
         composable(Routes.MERGE) { entry ->

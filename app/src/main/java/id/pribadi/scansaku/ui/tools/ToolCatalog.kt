@@ -27,15 +27,44 @@ enum class Tool(@StringRes val label: Int, val keywords: String) {
     VERIFY_SIGNATURE(R.string.tool_verify_signature, "pdf ttd sertifikat"),
 }
 
-/** The six groups of the Alat tab (FR-045), at most four tools each. */
+/** The six groups of the Alat tab (FR-045), at most four tools each, in the order people use them; signatures are last. */
 enum class ToolGroup(@StringRes val title: Int, val tools: List<Tool>) {
     PHOTOS(R.string.group_photos, listOf(Tool.PHOTO_TO_PDF, Tool.PDF_TO_IMAGES, Tool.CONVERT_IMAGE)),
     WORD(R.string.group_word, listOf(Tool.WORD_TO_PDF, Tool.WORD_TO_MD, Tool.MD_TO_PDF, Tool.MD_TO_WORD)),
+    FILES(R.string.group_files, listOf(Tool.MERGE_PDF, Tool.SPLIT_PDF, Tool.SHRINK_FILE)),
     TABLES(R.string.group_tables, listOf(Tool.EXCEL_TO_CSV, Tool.CSV_TO_EXCEL)),
     SLIDES(R.string.group_slides, listOf(Tool.PPT_TO_PDF, Tool.PDF_TO_PPT, Tool.PPT_TO_WORD, Tool.WORD_TO_PPT)),
-    FILES(R.string.group_files, listOf(Tool.MERGE_PDF, Tool.SPLIT_PDF, Tool.SHRINK_FILE)),
     SIGNATURES(R.string.group_sign, listOf(Tool.SIGN_IMAGE, Tool.SIGN_DIGITAL, Tool.VERIFY_SIGNATURE)),
 }
+
+/** The one line under every tile's name: what the tool takes in, so tiles read evenly and similar tools can be told apart. */
+@StringRes
+fun subtitleOf(tool: Tool): Int = when (tool) {
+    Tool.PHOTO_TO_PDF -> R.string.tool_sub_photo_to_pdf
+    Tool.PDF_TO_IMAGES -> R.string.tool_sub_pdf_to_images
+    Tool.CONVERT_IMAGE -> R.string.tool_sub_convert_image
+    Tool.WORD_TO_PDF, Tool.WORD_TO_MD, Tool.WORD_TO_PPT -> R.string.tool_sub_docx
+    Tool.MD_TO_PDF, Tool.MD_TO_WORD -> R.string.tool_sub_md
+    Tool.EXCEL_TO_CSV -> R.string.tool_sub_xlsx
+    Tool.CSV_TO_EXCEL -> R.string.tool_sub_csv
+    Tool.PPT_TO_PDF, Tool.PPT_TO_WORD -> R.string.tool_sub_pptx
+    Tool.PDF_TO_PPT -> R.string.tool_sub_pdf
+    Tool.MERGE_PDF -> R.string.tool_sub_merge_pdf
+    Tool.SPLIT_PDF -> R.string.tool_sub_split_pdf
+    Tool.SHRINK_FILE -> R.string.tool_sub_shrink_file
+    Tool.SIGN_IMAGE -> R.string.tool_sub_sign_image
+    Tool.SIGN_DIGITAL -> R.string.tool_sub_sign_digital
+    Tool.VERIFY_SIGNATURE -> R.string.tool_sub_verify_signature
+}
+
+private const val RECENT_COUNT = 4
+
+/** [tool] goes first in the recently used list; the list keeps the last four different tools. */
+fun pushRecent(recent: List<Tool>, tool: Tool): List<Tool> = (listOf(tool) + recent.filter { it != tool }).take(RECENT_COUNT)
+
+/** Reads the saved list (names joined by commas); names that are no longer tools are dropped. */
+fun recentFrom(saved: String?): List<Tool> =
+    saved.orEmpty().split(',').mapNotNull { name -> Tool.entries.find { it.name == name } }.take(RECENT_COUNT)
 
 /**
  * The groups that still have a tool after searching by tool name or by file format (FR-045); empty groups are left out.

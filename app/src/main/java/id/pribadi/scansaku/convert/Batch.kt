@@ -36,8 +36,18 @@ class BatchList(private val limit: Int = MAX_FILES) {
         rows.add(to, rows.removeAt(from))
     }
 
-    fun remove(id: String) {
-        rows.removeAll { it.id == id }
+    /** Removes the row and returns the place it had, or -1 when [id] is not in the list. */
+    fun remove(id: String): Int {
+        val at = rows.indexOfFirst { it.id == id }
+        if (at >= 0) rows.removeAt(at)
+        return at
+    }
+
+    /** Puts [item] back at [index] (or last when the list is shorter now); false when it is there already or the list is full. */
+    fun insert(index: Int, item: BatchInput): Boolean {
+        if (rows.any { it.id == item.id } || rows.size >= limit) return false
+        rows.add(index.coerceIn(0, rows.size), item)
+        return true
     }
 
     companion object {

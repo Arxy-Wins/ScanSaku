@@ -265,6 +265,13 @@ Dikerjakan sebelum Phase 20, dan T101 sampai T104 sebelum fitur 1.5 lain yang me
 - [ ] T118 [US18] Periksa `security.md` aturan 17 pada kode jadi (sandi, log, ekspor kunci, izin) sebelum `/security-audit`
 - [ ] T120 [US11] Di HP: buktikan HEIC terbaca (ImageDecoder) di Android 10 dan 11 ke atas, HEIC dari galeri dan penyimpanan bisa di-scan, dan pembuatan HEIC (`heifwriter`) jalan atau pilihannya nonaktif di HP tanpa pengode; kalau pembuatan HEIC tidak bisa dijamin, tanya pemilik (FR-084)
 
+- [x] T121 [US17] Ilustrasi diam (tanpa animasi) di tab Alat (ui.md "Ilustrasi tile", catatan-perubahan 2026-12-12): 19 gambar dari desain di `assets/tool_illustrations.tsv`, pengurai `IllustrationData.kt` (tes JVM), penggambar `ToolIllustration.kt`; dipasang di tile dan layar Pilih file, Proses, Hasil; animasi dibuang atas permintaan pemilik. Menunggu uji di HP
+
+- [x] T122 [US17] Tindak lanjut kritik UX 2026-12-12 (catatan-perubahan "tab Alat lebih ringan dan lebih jelas"): urutan kelompok, "Terakhir dipakai", subjudul tile, huruf lencana dibuang dari ilustrasi tile, tombol "Lihat di tab File", dialog keluar dan Back saat proses; papan canvas disamakan. Ditunda: undo hapus halaman (F11). Menunggu uji di HP
+- [x] T123 [US17] Baris file di layar pilih file dapat lencana jenis (DOCX, PDF, ...) berhuruf minimal 11 sp. Menunggu uji di HP
+
+- [x] T124 [US17] Kritik ke-2 (catatan-perubahan "kritik ke-2", G1 sampai G9): tile sama tinggi, subjudul di semua 19 tile, heading/role/clip, grup "PDF dan ukuran", ikon silang, terakhir dipakai empat, undo buang file, empat kolom di tablet; papan disamakan. Menunggu uji di HP
+
 ### Phase 20: Rilis 1.5
 
 - [ ] T092 Periksa TalkBack dan teks Indonesia + Inggris di layar baru

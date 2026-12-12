@@ -47,8 +47,16 @@ class Settings(context: Context) {
             preferences.edit().apply { if (value == null) remove(LAST_REMINDER) else putLong(LAST_REMINDER, value) }.apply()
         }
 
+    /** The tools opened last, newest first, as tool names joined by commas (the Alat tab shows them on top). */
+    var recentTools: String?
+        get() = preferences.getString(RECENT_TOOLS, null)
+        set(value) {
+            preferences.edit().apply { if (value == null) remove(RECENT_TOOLS) else putString(RECENT_TOOLS, value) }.apply()
+        }
+
     private companion object {
         const val LAST_REMINDER = "lastUpdateReminder"
+        const val RECENT_TOOLS = "recent_tools"
         const val APPEARANCE = "appearance"
     }
 }

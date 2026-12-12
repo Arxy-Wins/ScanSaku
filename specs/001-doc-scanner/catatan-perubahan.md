@@ -704,3 +704,87 @@ sebelumnya", rawan salah pencet. Desain: papan 15.
 ## 2026-12-11: alamat email kontak diganti
 
 **Alasan**: alamat sebelumnya keliru. Yang benar: `scansaku.official@gmail.com` (di app, README, dan dokumen).
+
+## 2026-12-12: ilustrasi beranimasi di tab Alat
+
+**Alasan**: pemilik melihat tab Alat di app tanpa gambar, padahal desain (canvas halaman 1.5, papan "Konverter") punya.
+Ilustrasi itu ada di desain tetapi tidak pernah ditulis ke `ui.md`, jadi tidak ikut dibuat. Bukan fitur baru; ini
+menyamakan spec dengan desain yang sudah disetujui. Tidak ada izin atau pustaka baru.
+
+- Tiap tile alat memuat **ilustrasi** (digambar dengan kode, bukan berkas gambar): ikon file asal, panah, ikon file hasil,
+  dengan lencana format (JPG, PDF, DOCX, MD, XLSX, CSV, PPTX, PNG). Ukuran di tile 76×44 dp.
+- **Animasi**: ikon hasil masuk dari kiri (geser, membesar, muncul) dua kali lalu berhenti. Gerak khusus: Pisah PDF (halaman
+  turun dan naik), Kecilkan file (mengecil), tiga alat Tanda tangan (garis tanda tangan tergambar).
+- Layar Pilih file, Proses, dan Hasil memuat ilustrasi besar (220×128 dp) alat yang dipakai; animasinya **berulang**.
+- Bila pengguna mematikan animasi di sistem (hapus animasi), gambar tampil diam di keadaan akhir.
+- Pembaca layar: ilustrasi diabaikan (dekorasi); nama alat tetap dibaca dari tulisan tile.
+
+## 2026-12-12: ilustrasi alat tanpa animasi
+
+**Alasan**: permintaan pemilik. Animasi terasa berat di HP. Menggantikan butir "Animasi" pada entri
+"ilustrasi beranimasi di tab Alat" di atas; ilustrasinya tetap ada, hanya diam.
+
+- Semua ilustrasi (tile 76×44 dp; layar Pilih file, Proses, dan Hasil 220×128 dp) berupa gambar diam, tampil di keadaan akhir
+  desain (ikon file hasil sudah di tempatnya). Tidak ada gerakan, ulangan, atau pengaturan khusus animasi sistem.
+
+## 2026-12-12: tanya dulu sebelum keluar dari alat bila sudah ada file
+
+**Alasan**: permintaan pemilik. Menekan kembali (tombol di layar atau gerakan kembali sistem) langsung membuang file yang sudah
+dipilih, rawan salah sentuh.
+
+- Di layar pilih file semua alat konversi: bila daftar sudah berisi file, kembali menampilkan dialog "Keluar dari alat ini?" /
+  "File yang sudah kamu pilih akan hilang dari daftar." Tombol "Tetap di sini" / "Keluar" (merah).
+- Daftar kosong, layar Proses, dan layar Hasil tidak berubah: kembali langsung.
+
+## 2026-12-12: dua peran biru ditulis di tabel warna
+
+**Alasan**: kritik desain (F4). Papan canvas memakai `#1D4ED8` untuk teks, tautan, dan ikon biru (235 tempat), sedangkan tabel
+warna hanya menyebut `#2563EB`. Kodenya sudah benar (`primary` dan `tertiary`); yang kurang hanya tulisan di `ui.md`.
+
+- Tabel warna: peran "Utama" (isian tombol, penanda aktif) tetap `#2563EB`; ditambah "Teks biru" `#1D4ED8` (terang) dan
+  `#8AB4FF` (gelap) untuk teks, tautan, dan ikon biru di atas permukaan putih. Kontras `#1D4ED8` di atas putih 6,7:1.
+- Tidak ada perubahan tampilan. Ilustrasi alat memakai peran "Teks biru" dari tema, bukan warna yang ditulis langsung.
+
+## 2026-12-12: tab Alat lebih ringan dan lebih jelas (tindak lanjut kritik UX)
+
+**Alasan**: kritik desain 2026-12-12 (F1, F2, F5, F6, F7, F8, F10, F12) dan persetujuan pemilik ("lakuin ini ya"). Tidak ada alat atau
+izin baru; hanya urutan, teks, dan satu tombol.
+
+- **F1 urutan**: kelompok Alat diurutkan menurut pemakaian: Foto dan gambar, Word dan teks, **Alat file**, Tabel, Presentasi, Tanda
+  tangan (paling bawah, karena jarang dipakai dan paling banyak istilah). Tiga alat tanda tangan tidak digabung jadi satu tile.
+- **F8 terakhir dipakai**: di atas kelompok muncul "Terakhir dipakai" berisi dua alat yang terakhir dibuka (hanya bila pencarian kosong
+  dan sudah pernah memakai alat). Disimpan di HP, tidak dikirim ke mana pun.
+- **F2 pembeda**: lima tile yang tumpang tindih dengan fitur lain diberi subjudul satu baris: Foto ke PDF "Foto dari galeri", Ubah gambar
+  "JPG · PNG · HEIC", Gabung PDF "PDF dari penyimpanan", Kecilkan file "File dari penyimpanan", Tanda tangan gambar "Gambar di halaman PDF".
+- **F5 huruf**: lencana jenis file (DOCX, PDF, dan seterusnya) di baris daftar minimal 11 sp (tadinya 10). Huruf lencana dibuang dari
+  ilustrasi tile 76 dp, karena di ukuran itu hanya sekitar 6 dp dan tidak terbaca; warna tetap membedakan format. Ilustrasi besar
+  (220 dp) tetap berhuruf.
+- **F6 hasil**: layar Hasil konversi dapat tombol "Lihat di tab File" (membuka tab File), di antara "Simpan ke Download" dan "Kembali".
+- **F7 penjelasan**: layar pertama Tanda tangan digital diawali "Tanda tangan digital membuktikan PDF tidak diubah sejak kamu
+  menandatanganinya."; di hasil Periksa tanda tangan, "Dikenal di HP ini" diberi penjelasan satu baris.
+- **F10 tombol**: tombol di papan Ttd setinggi 48 (tadinya 44).
+- **F12 papan**: papan "Konverter" (terang dan gelap) ditampilkan tanpa animasi, sama dengan app.
+- **Ditunda (F11)**: "Urungkan" setelah hapus halaman. Hapus halaman kini langsung menghapus berkas foto; membuat undo berarti
+  menunda penghapusan berkas (tempat sampah sementara). Itu perubahan lapisan data dan tidak dikerjakan menjelang rilis 1.5. Dialog
+  konfirmasi tetap.
+
+## 2026-12-12: tab Alat dan daftar file, kritik ke-2 (G1 sampai G9)
+
+**Alasan**: kritik desain ke-2 (arsip `.impeccable/critique/2026-12-12T13-37-09Z...`) dan persetujuan pemilik ("boleh. G1 - G9 dan papan
+1b"). Tidak ada alat, izin, atau pengaturan baru.
+
+- **Keputusan pemilik**: tidak ada tombol atau lipatan "Lainnya". Semua 19 alat tetap terlihat di tab Alat supaya orang tahu apa saja
+  yang bisa dipakai. Subjudul dipasang di **semua** tile (bukan hanya lima), jadi tinggi dan irama tile sama.
+- **G1**: dua tile dalam satu baris selalu sama tinggi (kode tidak lagi membiarkan tile bersubjudul lebih tinggi dari tetangganya).
+- **G2**: 14 subjudul baru, ditulis dari sisi masukan: "File .docx", "File .md atau .txt", "File .xlsx", "File .csv", "File .pptx",
+  "File .pdf", "Tiap halaman jadi gambar", "Ambil halaman pilihan", "Sertifikat .p12 atau .pfx", "PDF yang sudah ditandatangani".
+- **G3**: baris file di layar pilih file diberi lencana jenis (huruf jenis berkas, minimal 11 sp). Penolakan tipe yang salah saat
+  memilih sudah ada (pesan "tidak cocok"), tidak berubah.
+- **G4**: setelah ✕ pada satu file, muncul pesan "File dibuang" dengan tombol "Urungkan" (file kembali di tempat semula).
+  Hapus halaman (F11) tetap ditunda.
+- **G5**: judul kelompok dibaca sebagai judul (heading) oleh pembaca layar; tile bersifat tombol dan fokus/ripple mengikuti sudut 16 dp.
+- **G6**: kelompok "Alat file" diganti nama "PDF dan ukuran" (Inggris: "PDF and size").
+- **G7**: tombol ✕ di baris file memakai ikon gambar, bukan karakter teks.
+- **G8**: "Terakhir dipakai" memuat empat alat (tadinya dua).
+- **G9 dan papan 1b**: papan tambahan untuk huruf 200% dan tablet (lebar 600 dp ke atas memakai empat kolom tile); posisi geser
+  papan 1b diperiksa dengan render.

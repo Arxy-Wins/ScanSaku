@@ -42,6 +42,26 @@ class BatchTest {
     }
 
     @Test
+    fun `a removed file goes back where it was`() {
+        val list = BatchList()
+        list.add(listOf(file(1), file(2), file(3)))
+        val at = list.remove("id2")
+        assertEquals(1, at)
+        assertEquals(listOf("id1", "id3"), list.items.map { it.id })
+        assertTrue(list.insert(at, file(2)))
+        assertEquals(listOf("id1", "id2", "id3"), list.items.map { it.id })
+        assertFalse(list.insert(0, file(2)))
+        assertEquals(-1, list.remove("nope"))
+    }
+
+    @Test
+    fun `a full list takes no file back`() {
+        val list = BatchList(limit = 2)
+        list.add(listOf(file(1), file(2)))
+        assertFalse(list.insert(0, file(3)))
+    }
+
+    @Test
     fun `same names get numbers and existing names are respected`() {
         val namer = ResultNamer("pdf", taken = listOf("Laporan.PDF"))
         assertEquals("Laporan (2).pdf", namer.next("Laporan.docx"))

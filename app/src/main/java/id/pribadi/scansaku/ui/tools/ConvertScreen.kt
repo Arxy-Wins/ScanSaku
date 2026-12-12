@@ -12,10 +12,21 @@ import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.runtime.remember
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.unit.sp
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.activity.compose.BackHandler
+import id.pribadi.scansaku.ui.common.ConfirmDialog
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -64,7 +75,7 @@ import kotlinx.coroutines.launch
 
 /** One tool's flow: choose files → (name) → convert → result (FR-046, FR-095). */
 @Composable
-fun ConvertScreen(tool: Tool, model: ConvertViewModel, onBack: () -> Unit) {
+fun ConvertScreen(tool: Tool, model: ConvertViewModel, onBack: () -> Unit, onShowFiles: () -> Unit = onBack) {
     LaunchedEffect(tool) { model.open(tool) }
     val conversion = model.conversion ?: return
     val toolName = stringResource(tool.label)
@@ -74,14 +85,41 @@ fun ConvertScreen(tool: Tool, model: ConvertViewModel, onBack: () -> Unit) {
         id.pribadi.scansaku.ui.edit.SignatureScreen(page, model::signFile, onApply = model::signed, onClose = model::backToPagePick)
         return
     }
+    var leaving by rememberSaveable { mutableStateOf(false) }
+    fun leave() {
+        if (model.phase == ConvertPhase.RUNNING) model.cancel()
+        if (model.phase != ConvertPhase.PICK) model.reset()
+        onBack()
+    }
+    // Files already chosen would be lost, so ask first.
+    val holdsFiles = model.phase == ConvertPhase.PICK && model.rows.isNotEmpty()
+    BackHandler(enabled = holdsFiles) { leaving = true }
+    // Back during a run does what the on-screen Back does: stop, keep what is finished, leave.
+    BackHandler(enabled = model.phase == ConvertPhase.RUNNING) { leave() }
+    if (leaving && holdsFiles) {
+        ConfirmDialog(
+            title = stringResource(R.string.leave_tool_title),
+            text = stringResource(R.string.leave_tool_text),
+            confirmLabel = stringResource(R.string.leave),
+            dismissLabel = stringResource(R.string.stay_here),
+            onConfirm = { leaving = false; leave() },
+            onDismiss = { leaving = false },
+        )
+    }
+    // A file taken off the list can be brought back for a few seconds.
+    val snackbar = remember { SnackbarHostState() }
+    val removedText = stringResource(R.string.file_removed)
+    val undoText = stringResource(R.string.undo)
+    LaunchedEffect(model.undoOffer) {
+        if (model.undoOffer == null) return@LaunchedEffect
+        val result = snackbar.showSnackbar(removedText, undoText)
+        if (result == SnackbarResult.ActionPerformed) model.undoRemove() else model.forgetUndo()
+    }
     PanelScreen(
+        snackbarHost = { SnackbarHost(snackbar) },
         header = {
             Row(Modifier.padding(start = 10.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                BackPill({
-                    if (model.phase == ConvertPhase.RUNNING) model.cancel()
-                    if (model.phase != ConvertPhase.PICK) model.reset()
-                    onBack()
-                })
+                BackPill({ if (holdsFiles) leaving = true else leave() })
                 ScreenTitle(toolName)
             }
         },
@@ -90,16 +128,16 @@ fun ConvertScreen(tool: Tool, model: ConvertViewModel, onBack: () -> Unit) {
             ConvertPhase.PICK -> when (tool) {
                 Tool.SPLIT_PDF -> SplitStep(model)
                 Tool.SIGN_IMAGE -> SignStep(model, conversion.nameSuffix)
-                else -> PickStep(model, conversion)
+                else -> PickStep(tool, model, conversion)
             }
-            ConvertPhase.RUNNING -> RunningStep(model)
-            ConvertPhase.DONE -> DoneStep(model, onBack)
+            ConvertPhase.RUNNING -> RunningStep(tool, model)
+            ConvertPhase.DONE -> DoneStep(tool, model, onBack, onShowFiles)
         }
     }
 }
 
 @Composable
-private fun PickStep(model: ConvertViewModel, conversion: id.pribadi.scansaku.convert.Conversion) {
+private fun PickStep(tool: Tool, model: ConvertViewModel, conversion: id.pribadi.scansaku.convert.Conversion) {
     val target = model.chosenFormat.uppercase()
     val merged = conversion.merge != null
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { model.add(it) }
@@ -112,6 +150,7 @@ private fun PickStep(model: ConvertViewModel, conversion: id.pribadi.scansaku.co
     Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (rows.isEmpty()) {
             Spacer(Modifier.weight(1f))
+            ToolIllustration(tool, 220.dp, Modifier.align(Alignment.CenterHorizontally))
             Text(stringResource(R.string.convert_privacy), textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
             PrimaryButton(stringResource(R.string.convert_pick), { picker.launch(arrayOf("*/*")) }, Modifier.fillMaxWidth())
             Spacer(Modifier.weight(1f))
@@ -142,6 +181,8 @@ private fun PickStep(model: ConvertViewModel, conversion: id.pribadi.scansaku.co
                             }
                     } else Modifier
                     Row(Modifier.fillMaxWidth().then(dragModifier), verticalAlignment = Alignment.CenterVertically) {
+                        TypeBadge(row.name.substringAfterLast('.', ""))
+                        Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
                             Text(row.name, fontWeight = FontWeight.Bold)
                             val pages = model.pagesOf[row.id]
@@ -151,7 +192,7 @@ private fun PickStep(model: ConvertViewModel, conversion: id.pribadi.scansaku.co
                             )
                         }
                         IconButton({ model.remove(row.id) }, Modifier.size(48.dp).semantics { contentDescription = remove }) {
-                            Text("✕")
+                            RemoveCross()
                         }
                     }
                 }
@@ -215,9 +256,10 @@ private fun PickStep(model: ConvertViewModel, conversion: id.pribadi.scansaku.co
 }
 
 @Composable
-private fun RunningStep(model: ConvertViewModel) {
+private fun RunningStep(tool: Tool, model: ConvertViewModel) {
     val p = model.progress
     Column(Modifier.fillMaxSize().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+        ToolIllustration(tool, 220.dp, Modifier.padding(bottom = 16.dp))
         if (p != null) {
             Text(stringResource(R.string.convert_progress, p.finished + 1, p.total), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
             Text(p.current.name, modifier = Modifier.padding(top = 8.dp), textAlign = TextAlign.Center)
@@ -230,11 +272,12 @@ private fun RunningStep(model: ConvertViewModel) {
 }
 
 @Composable
-private fun DoneStep(model: ConvertViewModel, onBack: () -> Unit) {
+private fun DoneStep(tool: Tool, model: ConvertViewModel, onBack: () -> Unit, onShowFiles: () -> Unit) {
     val summary = model.summary ?: return
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        ToolIllustration(tool, 220.dp, Modifier.align(Alignment.CenterHorizontally))
         Text(
             stringResource(if (summary.cancelled) R.string.convert_cancelled else R.string.done),
             style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold,
@@ -284,6 +327,7 @@ private fun DoneStep(model: ConvertViewModel, onBack: () -> Unit) {
             }, Modifier.fillMaxWidth())
             SecondaryButton(stringResource(R.string.save_to_download), { model.saveToDownloads() }, Modifier.fillMaxWidth())
         }
+        if (summary.outputCount > 0) SecondaryButton(stringResource(R.string.show_in_files), { model.reset(); onShowFiles() }, Modifier.fillMaxWidth())
         SecondaryButton(stringResource(R.string.back), { model.reset(); onBack() }, Modifier.fillMaxWidth())
     }
 }
@@ -433,5 +477,37 @@ private fun SignStep(model: ConvertViewModel, suffix: String) {
             onConfirm = { warn = false; model.start(name) },
             onDismiss = { warn = false },
         )
+    }
+}
+
+/** The file type of a row (DOCX, PDF, ...) in a small outlined box, so a wrong pick is seen before the run. */
+@Composable
+private fun TypeBadge(extension: String) {
+    val color = MaterialTheme.colorScheme.tertiary
+    Box(
+        Modifier
+            .size(width = 44.dp, height = 52.dp)
+            .border(2.dp, color, RoundedCornerShape(6.dp)),
+        contentAlignment = Alignment.BottomCenter,
+    ) {
+        Text(
+            extension.uppercase().take(4),
+            color = color,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+            modifier = Modifier.padding(bottom = 7.dp),
+        )
+    }
+}
+
+/** The cross of the remove button, drawn as lines so it does not depend on a font. */
+@Composable
+private fun RemoveCross() {
+    val color = MaterialTheme.colorScheme.onSurface
+    Canvas(Modifier.size(14.dp)) {
+        val stroke = 2.dp.toPx()
+        drawLine(color, Offset(0f, 0f), Offset(size.width, size.height), stroke, StrokeCap.Round)
+        drawLine(color, Offset(size.width, 0f), Offset(0f, size.height), stroke, StrokeCap.Round)
     }
 }

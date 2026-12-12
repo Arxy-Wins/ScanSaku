@@ -229,6 +229,7 @@ class ConvertViewModel(application: Application) : AndroidViewModel(application)
         job?.cancel()
         list.items.forEach { list.remove(it.id) }
         uris.clear()
+        forgetUndo()
         rows = emptyList()
         phase = ConvertPhase.PICK
         progress = null
@@ -310,10 +311,38 @@ class ConvertViewModel(application: Application) : AndroidViewModel(application)
             return format.takeIf { it in usable } ?: usable.firstOrNull() ?: conversion?.outputExtension.orEmpty()
         }
 
+    private var removed: Triple<Int, BatchInput, Uri?>? = null
+
+    /** The name of the file just taken off the list while it can still be undone; the screen offers "Urungkan" for it. */
+    var undoOffer by mutableStateOf<String?>(null)
+        private set
+
     fun remove(id: String) {
-        list.remove(id)
-        uris.remove(id)
+        val item = list.items.find { it.id == id }
+        val at = list.remove(id)
+        val uri = uris.remove(id)
         rows = list.items
+        if (item != null && at >= 0) {
+            removed = Triple(at, item, uri)
+            undoOffer = item.name
+        }
+    }
+
+    /** Brings the last removed file back where it was. */
+    fun undoRemove() {
+        val (at, item, uri) = removed ?: return
+        removed = null
+        undoOffer = null
+        if (list.insert(at, item)) {
+            if (uri != null) uris[item.id] = uri
+            rows = list.items
+        }
+    }
+
+    /** The offer is over (the message went away); the file stays removed. */
+    fun forgetUndo() {
+        removed = null
+        undoOffer = null
     }
 
     val totalBytes get() = list.totalBytes
