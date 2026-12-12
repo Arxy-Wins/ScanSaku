@@ -75,12 +75,18 @@ import kotlinx.coroutines.launch
 
 /** One tool's flow: choose files → (name) → convert → result (FR-046, FR-095). */
 @Composable
-fun ConvertScreen(tool: Tool, model: ConvertViewModel, onBack: () -> Unit, onShowFiles: () -> Unit = onBack) {
+fun ConvertScreen(
+    tool: Tool,
+    model: ConvertViewModel,
+    onBack: () -> Unit,
+    onShowFiles: () -> Unit = onBack,
+    signing: id.pribadi.scansaku.sign.SigningViewModel = androidx.lifecycle.viewmodel.compose.viewModel(),
+) {
     LaunchedEffect(tool) { model.open(tool) }
     val conversion = model.conversion ?: return
     val toolName = stringResource(tool.label)
     val page = model.signPage
-    if (tool == Tool.SIGN_IMAGE && model.phase == ConvertPhase.PICK && model.signStep == ConvertViewModel.SignStep.SIGNING && page != null) {
+    if ((tool == Tool.SIGN_IMAGE || tool == Tool.SIGN_DIGITAL) && model.phase == ConvertPhase.PICK && model.signStep == ConvertViewModel.SignStep.SIGNING && page != null) {
         // The same drawing and placing screen as for photos.
         id.pribadi.scansaku.ui.edit.SignatureScreen(page, model::signFile, onApply = model::signed, onClose = model::backToPagePick)
         return
@@ -128,6 +134,7 @@ fun ConvertScreen(tool: Tool, model: ConvertViewModel, onBack: () -> Unit, onSho
             ConvertPhase.PICK -> when (tool) {
                 Tool.SPLIT_PDF -> SplitStep(model)
                 Tool.SIGN_IMAGE -> SignStep(model, conversion.nameSuffix)
+                Tool.SIGN_DIGITAL -> DigitalSignStep(model, signing, conversion.nameSuffix)
                 else -> PickStep(tool, model, conversion)
             }
             ConvertPhase.RUNNING -> RunningStep(tool, model)
@@ -288,6 +295,7 @@ private fun DoneStep(tool: Tool, model: ConvertViewModel, onBack: () -> Unit, on
                 else stringResource(R.string.convert_partial, summary.done.size, summary.failed.size),
             )
         }
+        if (tool == Tool.SIGN_DIGITAL && summary.outputCount > 0) Text(stringResource(R.string.sign_digital_done, model.digitalSigner))
         if (summary.skipped.isNotEmpty()) {
             Text(stringResource(if (model.conversion?.showSizes == true) R.string.shrink_smallest else R.string.convert_skipped, summary.skipped.size))
         }
@@ -426,11 +434,26 @@ private fun PageTile(model: ConvertViewModel, page: Int, chosen: Boolean = page 
 
 /** Tanda tangan gambar di PDF: choose one page, draw and place signatures, then name and save. */
 @Composable
-private fun SignStep(model: ConvertViewModel, suffix: String) {
+internal fun SignStep(model: ConvertViewModel, suffix: String, digital: Boolean = false) {
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) model.pickSplit(uri) }
     val file = model.rows.singleOrNull()
     var name by rememberSaveable { mutableStateOf("") }
     var warn by rememberSaveable { mutableStateOf(false) }
+    val context = LocalContext.current
+    val confirm = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        // The key is open for a short while after the screen lock was confirmed; signing starts at once (FR-087).
+        if (result.resultCode == android.app.Activity.RESULT_OK) model.start(name)
+    }
+    val confirmTitle = stringResource(R.string.sign_confirm_title)
+    val confirmText = stringResource(R.string.sign_confirm_text, "$name.pdf")
+    fun save() {
+        if (!digital) {
+            model.start(name)
+            return
+        }
+        val intent = id.pribadi.scansaku.sign.CertificateStore(context).confirmIntent(confirmTitle, confirmText)
+        if (intent == null) model.signProblem = id.pribadi.scansaku.sign.SignProblem.NO_SCREEN_LOCK else confirm.launch(intent)
+    }
     LaunchedEffect(file?.id) { if (file != null) name = file.name.substringBeforeLast('.', file.name) + suffix }
     Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (file == null) {
@@ -454,13 +477,21 @@ private fun SignStep(model: ConvertViewModel, suffix: String) {
             PrimaryButton(stringResource(R.string.next), { model.beginSigning() }, Modifier.fillMaxWidth(), enabled = model.signPageNo != null)
         } else {
             Text(stringResource(R.string.split_info, file.name, model.pageCount), fontWeight = FontWeight.Bold)
-            Text(stringResource(R.string.sign_on_page, model.signPageNo ?: 1))
+            if (digital) Text(stringResource(R.string.sign_digital_ready, file.name), fontWeight = FontWeight.Bold)
+            if (!digital || model.withImage == true) Text(stringResource(R.string.sign_on_page, model.signPageNo ?: 1))
             OutlinedTextField(name, { name = it }, label = { Text(stringResource(R.string.convert_result_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-            Text(stringResource(R.string.sign_note), style = MaterialTheme.typography.bodySmall)
+            if (digital) {
+                Text(stringResource(R.string.sign_digital_hash), style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.sign_digital_no_time), style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.sign_digital_warning), style = MaterialTheme.typography.bodySmall)
+                model.signProblem?.let { id.pribadi.scansaku.ui.tools.ProblemNotice(it, onPickFile = { model.reset() }) }
+            } else {
+                Text(stringResource(R.string.sign_note), style = MaterialTheme.typography.bodySmall)
+            }
             Spacer(Modifier.weight(1f))
             PrimaryButton(
-                stringResource(R.string.sign_save),
-                { if (model.signed) warn = true else model.start(name) },
+                stringResource(if (digital) R.string.sign_digital_do else R.string.sign_save),
+                { if (model.signed) warn = true else save() },
                 Modifier.fillMaxWidth(),
                 enabled = name.isNotBlank(),
             )
@@ -474,7 +505,7 @@ private fun SignStep(model: ConvertViewModel, suffix: String) {
             text = stringResource(R.string.signed_text),
             confirmLabel = stringResource(R.string.signed_confirm),
             dismissLabel = stringResource(R.string.cancel),
-            onConfirm = { warn = false; model.start(name) },
+            onConfirm = { warn = false; save() },
             onDismiss = { warn = false },
         )
     }

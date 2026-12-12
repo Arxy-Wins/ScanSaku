@@ -47,6 +47,7 @@ import id.pribadi.scansaku.ui.home.HomeViewModel
 import id.pribadi.scansaku.ui.settings.SettingsScreen
 import id.pribadi.scansaku.convert.Converters
 import id.pribadi.scansaku.ui.tools.ConvertScreen
+import id.pribadi.scansaku.ui.tools.VerifyScreen
 import id.pribadi.scansaku.ui.tools.ConvertViewModel
 import id.pribadi.scansaku.ui.tools.Tool
 import id.pribadi.scansaku.ui.tools.ToolsScreen
@@ -279,13 +280,15 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
         composable(Routes.TOOLS) {
             ToolsScreen(
                 ::openTab,
-                available = Converters.byTool.keys,
+                available = Converters.byTool.keys + Tool.VERIFY_SIGNATURE,
                 onOpen = { navController.navigate("convert/${it.name}") },
             )
         }
         composable(Routes.CONVERT) { entry ->
             val tool = Tool.entries.find { it.name == entry.arguments?.getString("tool") }
-            if (tool != null) ConvertScreen(tool, convertModel, onBack = { navController.popBackStack() }, onShowFiles = { openTab(MainTab.FILES) })
+            if (tool == Tool.VERIFY_SIGNATURE) {
+                VerifyScreen(androidx.lifecycle.viewmodel.compose.viewModel(), androidx.lifecycle.viewmodel.compose.viewModel(), onBack = { navController.popBackStack() })
+            } else if (tool != null) ConvertScreen(tool, convertModel, onBack = { navController.popBackStack() }, onShowFiles = { openTab(MainTab.FILES) })
         }
         composable(Routes.SETTINGS) { SettingsScreen(::openTab) }
         composable(Routes.MERGE) { entry ->

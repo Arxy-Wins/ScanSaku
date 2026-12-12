@@ -18,7 +18,7 @@ import java.security.interfaces.RSAKey
 import java.util.Date
 
 /** Why a certificate could not be imported or used (FR-087). */
-enum class SignProblem { WRONG_PASSWORD, NO_PRIVATE_KEY, UNSUPPORTED_KEY, EXPIRED, NO_SCREEN_LOCK, UNREADABLE, KEY_INVALID }
+enum class SignProblem { WRONG_PASSWORD, NO_PRIVATE_KEY, UNSUPPORTED_KEY, EXPIRED, NO_SCREEN_LOCK, UNREADABLE, KEY_INVALID, CONFIRM_EXPIRED }
 
 class SignException(val problem: SignProblem) : IOException(problem.name)
 
@@ -122,6 +122,8 @@ class CertificateStore(private val context: Context) {
                 Signature.getInstance(algorithm).apply { initSign(key) }
             } catch (_: KeyPermanentlyInvalidatedException) {
                 throw SignException(SignProblem.KEY_INVALID)
+            } catch (_: android.security.keystore.UserNotAuthenticatedException) {
+                throw SignException(SignProblem.CONFIRM_EXPIRED)
             } catch (_: java.security.InvalidKeyException) {
                 throw SignException(SignProblem.KEY_INVALID)
             }

@@ -48,6 +48,14 @@ class PdfSigningTest {
     }
 
     @Test
+    fun `trusting the signer's own certificate also makes it known`() {
+        val party = TestPki.rsaSigner(root)
+        val output = file("own.pdf")
+        PdfSigning.sign(TestPki.pdf(file("in.pdf")), output, TestPki.key(party, root), "Budi Contoh")
+        assertTrue(reports(PdfSignatureCheck.check(output, listOf(party.certificate))).single().publisherKnown)
+    }
+
+    @Test
     fun `an elliptic curve key signs too`() {
         val report = reports(PdfSignatureCheck.check(signed(TestPki.ecSigner(root), "SHA256withECDSA"), trusted)).single()
         assertEquals(Integrity.INTACT, report.integrity)

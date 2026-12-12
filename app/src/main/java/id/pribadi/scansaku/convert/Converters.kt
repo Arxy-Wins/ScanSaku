@@ -155,6 +155,8 @@ object Converters {
         id.pribadi.scansaku.ui.tools.Tool.SPLIT_PDF to Conversion(setOf("pdf"), "pdf", PdfTools.single),
         // Tanda tangan gambar has its own steps; the converter is built from the placed signatures in the flow.
         id.pribadi.scansaku.ui.tools.Tool.SIGN_IMAGE to Conversion(setOf("pdf"), listOf("pdf"), { PdfTools.single }, nameSuffix = " ditandatangani"),
+        // Tanda tangan digital has its own steps too; the signing happens in the flow, with the certificate from Keystore.
+        id.pribadi.scansaku.ui.tools.Tool.SIGN_DIGITAL to Conversion(setOf("pdf"), listOf("pdf"), { PdfTools.single }, nameSuffix = " ditandatangani"),
         id.pribadi.scansaku.ui.tools.Tool.PDF_TO_IMAGES to Conversion(
             setOf("pdf"), listOf("jpg", "png"), { PdfImages.converter(it) },
         ),

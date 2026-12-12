@@ -81,8 +81,9 @@ Tambahan untuk 1.5:
 17. **Tanda tangan digital (1.5)**: berkas .p12 atau .pfx dibaca lewat pemilih berkas sistem dan tidak pernah
     disalin ke penyimpanan app; sandinya dipegang sebagai `CharArray`, dihapus setelah impor, tidak pernah disimpan,
     dicatat di log, atau ikut di pesan galat. Kunci pribadi hanya hidup di Android Keystore dan tidak bisa diekspor;
-    tiap tanda tangan butuh autentikasi pengguna (kunci layar atau sidik jari, berlaku per penggunaan). Hanya SHA-256
-    (tanpa SHA-1). Izin yang ditambah hanya `USE_BIOMETRIC`; `INTERNET` tetap tidak ada. Memeriksa tanda tangan membaca
+    tiap tanda tangan butuh konfirmasi kunci layar (layar sistem Android; kunci terbuka 30 detik sesudahnya, jadi satu
+    konfirmasi per tanda tangan). Hanya SHA-256
+    (tanpa SHA-1). Tidak ada izin yang ditambah untuk fitur ini (`USE_BIOMETRIC` tidak dipakai, lihat catatan-perubahan 2026-12-12); `INTERNET` tetap tidak ada. Memeriksa tanda tangan membaca
     byte berkas yang dipilih dengan batas ukuran dan jumlah objek, dan tidak menjalankan skrip atau tautan di dalam PDF.
     Penerbit tepercaya (.cer atau .crt) dibaca lewat pemilih berkas dengan batas ukuran dan disimpan di penyimpanan privat app; menambahkannya butuh konfirmasi yang menampilkan sidik jari; pemeriksaan rantai tidak mengunduh apa pun (tanpa AIA, CRL, atau OCSP). Nama pemilik dan penerbit sertifikat hanya tampil di layar dan tidak dicatat. Menghapus sertifikat menghapus
     kunci dari Keystore.

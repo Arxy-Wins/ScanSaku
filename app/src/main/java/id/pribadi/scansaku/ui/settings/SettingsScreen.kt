@@ -56,7 +56,7 @@ private val Appearance.label
         Appearance.DARK -> R.string.appearance_dark
     }
 
-private enum class Sheet { APPEARANCE, LANGUAGE, STORAGE }
+private enum class Sheet { APPEARANCE, LANGUAGE, STORAGE, SIGNING }
 
 /** The settings tab: appearance, language, how to reach us, and about the app. */
 @Composable
@@ -70,6 +70,7 @@ fun SettingsScreen(onTab: (MainTab) -> Unit) {
     // Held here because picking "Light" on a light phone does not rebuild the screen.
     var appearance by remember { mutableStateOf(settings.appearance) }
     val storage = remember(context) { id.pribadi.scansaku.storage.StorageAccess(context) }
+    val signing: id.pribadi.scansaku.sign.SigningViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
     val storageCount = remember(context) { storage.documentCount() }
     val email = stringResource(R.string.contact_email)
     val version = remember(context) {
@@ -106,6 +107,12 @@ fun SettingsScreen(onTab: (MainTab) -> Unit) {
                 stringResource(R.string.storage_setting),
                 stringResource(R.string.storage_setting_value, storageCount),
             ) { sheet = Sheet.STORAGE }
+            SheetDivider()
+            SettingRow(
+                R.drawable.ic_folder,
+                stringResource(R.string.sign_digital_setting),
+                signing.certificate?.owner ?: stringResource(R.string.sign_digital_setting_none),
+            ) { signing.refresh(); sheet = Sheet.SIGNING }
             SheetDivider()
             SettingRow(
                 R.drawable.ic_mail,
@@ -186,6 +193,9 @@ fun SettingsScreen(onTab: (MainTab) -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 12.dp, bottom = 8.dp),
             )
+        }
+        Sheet.SIGNING -> OptionsSheet(stringResource(R.string.sign_digital_setting), { sheet = null }) {
+            id.pribadi.scansaku.ui.tools.SigningManagement(signing, Modifier.padding(bottom = 16.dp))
         }
         null -> Unit
     }

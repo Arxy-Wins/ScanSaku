@@ -68,11 +68,13 @@ class ConvertViewModel(application: Application) : AndroidViewModel(application)
         private set
 
     private fun inspect(fresh: List<BatchInput>) {
-        if (currentTool != Tool.MERGE_PDF || fresh.isEmpty()) return
+        // Gabung PDF and Kecilkan file both rewrite PDFs, which would drop a digital signature (FR-090).
+        if ((currentTool != Tool.MERGE_PDF && currentTool != Tool.SHRINK_FILE) || fresh.isEmpty()) return
         val app = getApplication<Application>()
         viewModelScope.launch {
             for (input in fresh) {
                 val uri = uris[input.id] ?: continue
+                if (!input.name.endsWith(".pdf", ignoreCase = true)) continue
                 val found = withContext(Dispatchers.IO) {
                     val tmp = File(app.cacheDir, "convert/inspect-${System.nanoTime()}.pdf").apply { parentFile?.mkdirs() }
                     try {
@@ -99,6 +101,24 @@ class ConvertViewModel(application: Application) : AndroidViewModel(application)
 
     var signStep by mutableStateOf(SignStep.PICK_PAGE)
         private set
+    /** Tanda tangan digital: whether a signature picture is placed first (null until chosen), and what stopped the signing. */
+    var withImage by mutableStateOf<Boolean?>(null)
+        private set
+    var signProblem by mutableStateOf<id.pribadi.scansaku.sign.SignProblem?>(null)
+    var digitalSigner by mutableStateOf("")
+        private set
+
+    fun chooseImage() {
+        withImage = true
+        signStep = SignStep.PICK_PAGE
+    }
+
+    fun skipImage() {
+        withImage = false
+        signPage = null
+        signStep = SignStep.NAME
+    }
+
     var signPageNo by mutableStateOf<Int?>(null)
     var signPage by mutableStateOf<id.pribadi.scansaku.data.Page?>(null)
         private set
@@ -139,6 +159,8 @@ class ConvertViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun backToPagePick() {
+        // Without a picture there is no page to choose: go back to the choice of how it looks.
+        if (withImage == false) withImage = null
         signStep = SignStep.PICK_PAGE
     }
 
@@ -244,6 +266,8 @@ class ConvertViewModel(application: Application) : AndroidViewModel(application)
         signStep = SignStep.PICK_PAGE
         signPageNo = null
         signPage = null
+        withImage = null
+        signProblem = null
         thumbs?.close()
         thumbs = null
         pageCount = 0
@@ -360,6 +384,21 @@ class ConvertViewModel(application: Application) : AndroidViewModel(application)
         val pages = selectedPages
         val signedPageNo = signPageNo
         val signed = signPage?.signatures.orEmpty()
+        val digital = currentTool == Tool.SIGN_DIGITAL
+        val placeImage = withImage == true
+        var key: id.pribadi.scansaku.sign.SigningKey? = null
+        if (digital) {
+            // Check the key now, while the screen lock confirmation is fresh, so a problem shows before any work (FR-087).
+            val certificates = id.pribadi.scansaku.sign.CertificateStore(getApplication())
+            try {
+                key = certificates.signingKey().also { it.newSignature() }
+                digitalSigner = certificates.active()?.owner.orEmpty()
+                signProblem = null
+            } catch (error: id.pribadi.scansaku.sign.SignException) {
+                signProblem = error.problem
+                return
+            }
+        }
         phase = ConvertPhase.RUNNING
         job = viewModelScope.launch {
             val app = getApplication<Application>()
@@ -384,7 +423,15 @@ class ConvertViewModel(application: Application) : AndroidViewModel(application)
                         }
                         val stem = if ((single || merge != null) && resultName.isNotBlank()) resultName.trim() else input.name.substringBeforeLast('.', input.name) + conversion.nameSuffix
                         val converted = if (merge != null) listOf(merge.convert(sources, stem, outDir))
-                        else if (currentTool == Tool.SIGN_IMAGE) {
+                        else if (digital) {
+                            val flat = File(outDir, "flat.pdf")
+                            if (placeImage) id.pribadi.scansaku.convert.PdfSign.apply(sources.single(), (signedPageNo ?: 1) - 1, signed, ::signFile, flat)
+                            else sources.single().copyTo(flat, overwrite = true)
+                            val out = File(outDir, "digital.pdf")
+                            id.pribadi.scansaku.sign.PdfSigning.sign(flat, out, key!!, digitalSigner)
+                            flat.delete()
+                            listOf(id.pribadi.scansaku.convert.ConvertedFile(stem, "pdf", out))
+                        } else if (currentTool == Tool.SIGN_IMAGE) {
                             val out = File(outDir, "signed.pdf")
                             id.pribadi.scansaku.convert.PdfSign.apply(sources.single(), (signedPageNo ?: 1) - 1, signed, ::signFile, out)
                             listOf(id.pribadi.scansaku.convert.ConvertedFile(stem, "pdf", out))
