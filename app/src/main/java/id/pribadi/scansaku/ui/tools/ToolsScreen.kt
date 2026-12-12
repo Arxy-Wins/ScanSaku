@@ -140,7 +140,14 @@ private fun Tile(tool: Tool, enabled: Boolean, onClick: () -> Unit, modifier: Mo
             textAlign = TextAlign.Center,
             color = if (enabled) colors.onSurface else colors.onSurfaceVariant,
         )
-        Text(stringResource(subtitleOf(tool)), fontSize = 12.sp, textAlign = TextAlign.Center, color = colors.onSurfaceVariant)
+        Text(
+            stringResource(subtitleOf(tool)),
+            fontSize = 12.sp,
+            textAlign = TextAlign.Center,
+            color = colors.onSurfaceVariant,
+            maxLines = 1,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+        )
     }
 }
 

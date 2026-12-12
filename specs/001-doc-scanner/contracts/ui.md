@@ -166,12 +166,12 @@ Huruf Roboto. Area sentuh minimal 48dp. Layar kamera dan edit foto selalu gelap.
 - "Terakhir dipakai" (2026-12-12): di atas kelompok, empat alat yang terakhir dibuka (tile sama). Hanya tampil bila kolom cari kosong dan
   sudah pernah membuka alat.
 - Enam kelompok menurut pemakaian (grid dua kolom; empat kolom di layar selebar 600 dp ke atas; paling banyak empat alat per kelompok). Semua 19 alat selalu terlihat, tanpa tombol atau lipatan "Lainnya" (keputusan pemilik, 2026-12-12). **Setiap tile punya subjudul satu baris** (keterangan masukan) dan dua tile sebaris selalu sama tinggi. Judul kelompok dibaca pembaca layar sebagai judul; tile adalah tombol:
-  - "Foto dan gambar": "Foto ke PDF" (subjudul "Foto dari galeri"), "PDF ke Gambar" ("Tiap halaman jadi gambar"), "Ubah gambar" (subjudul "JPG · PNG · HEIC").
+  - "Foto dan gambar": "Foto ke PDF" (subjudul "Foto di galeri"), "PDF ke Gambar" ("Tiap halaman"), "Ubah gambar" (subjudul "JPG · PNG · HEIC").
   - "Word dan teks": "Word ke PDF", "Word ke Markdown" (keduanya "File .docx"), "Markdown ke PDF", "Markdown ke Word" (keduanya "File .md atau .txt").
-  - "PDF dan ukuran" (tadinya "Alat file"): "Gabung PDF" (subjudul "PDF dari penyimpanan"), "Pisah PDF" ("Ambil halaman pilihan"), "Kecilkan file" (subjudul "File dari penyimpanan").
+  - "PDF dan ukuran" (tadinya "Alat file"): "Gabung PDF" (subjudul "PDF di HP"), "Pisah PDF" ("Halaman pilihan"), "Kecilkan file" (subjudul "File di HP").
   - "Tabel": "Excel ke CSV" ("File .xlsx"), "CSV ke Excel" ("File .csv").
   - "Presentasi": "PPT ke PDF", "PPT ke Word" ("File .pptx"), "PDF ke PPT" ("File .pdf"), "Word ke PPT" ("File .docx").
-  - "Tanda tangan": "Tanda tangan gambar" (subjudul "Gambar di halaman PDF"), "Tanda tangan digital" ("Sertifikat .p12 atau .pfx"), "Periksa tanda tangan" ("PDF yang sudah ditandatangani").
+  - "Tanda tangan": "Tanda tangan gambar" (subjudul "Gambar di PDF"), "Tanda tangan digital" ("Sertifikat .p12"), "Periksa tanda tangan" ("File .pdf").
 - **Ilustrasi tile (papan "Konverter", disetujui 2026-12-12; tanpa animasi, 2026-12-12)**: tiap tile punya gambar diam 76×44 dp di
   atas nama: ikon file asal, panah, ikon file hasil, dengan lencana format (mis. JPG → PDF). Digambar dengan kode (tanpa berkas
   gambar atau pustaka baru). Di tile (76 dp) lencana tanpa huruf, hanya warna; di ukuran besar berhuruf. Layar Pilih file, Proses, dan Hasil memuat gambar alat yang sama berukuran 220×128 dp. Pembaca layar

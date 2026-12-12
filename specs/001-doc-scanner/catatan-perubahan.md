@@ -824,3 +824,10 @@ izin baru; hanya urutan, teks, dan satu tombol.
 
 - Batas impor PDF ke dokumen: 500 halaman (menggantikan 100 di catatan batas impor dan `security.md` aturan 3).
 - Satu halaman tetap dirender satu per satu dan langsung disimpan sebagai berkas, jadi memori tidak naik menurut jumlah halaman; ini perlu diuji di HP dengan PDF besar.
+
+## 2026-12-13: subjudul tile satu baris, dan geser pegangan teks (hasil coba di HP)
+
+**Alasan**: pemilik mencoba app di HP. Subjudul tile "Tiap halaman jadi gambar" turun ke dua baris dan tile jadi tidak sama tinggi, padahal `ui.md` menetapkan satu baris.
+
+- Subjudul diperpendek supaya muat satu baris di layar 360 dp (maks sekitar 15 karakter) dan tile menolak baris kedua (satu baris, dipotong titik tiga sebagai pengaman): "Foto di galeri", "Tiap halaman", "PDF di HP", "Halaman pilihan", "File di HP", "Gambar di PDF", "Sertifikat .p12", "File .pdf". Inggris disamakan.
+- Bukan fitur baru. Perbaikan galat: pegangan pilihan teks (FR-063) tidak bisa digeser karena gerak tangan membaca pilihan yang basi.

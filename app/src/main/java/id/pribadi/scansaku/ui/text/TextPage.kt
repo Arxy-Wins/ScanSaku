@@ -30,6 +30,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -80,6 +81,8 @@ fun TextPage(
         }
     }
     val range = if (selection != null && start != null && end != null) selection.between(start!!, end!!) else null
+    // The handle gesture below lives as long as the page; it must read the range as it is now, not as it was when it started.
+    val currentRange by rememberUpdatedState(range)
     val copyAll = stringResource(R.string.text_copy_all)
 
     Column(modifier) {
@@ -130,7 +133,7 @@ fun TextPage(
                                 // Dragging a handle moves that end; a touch elsewhere is left alone so the page can be swiped.
                                 awaitEachGesture {
                                     val down = awaitFirstDown(requireUnconsumed = true)
-                                    val r = range ?: return@awaitEachGesture
+                                    val r = currentRange ?: return@awaitEachGesture
                                     val first = selection.words[r.first].word
                                     val last = selection.words[r.last].word
                                     val startHandle = Offset(first.x * size.width, (first.y + first.height) * size.height)
