@@ -155,7 +155,10 @@ fun DocumentMenu(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun OptionsSheet(title: String, onDismiss: () -> Unit, rows: @Composable () -> Unit) {
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true),
+    ) {
         Column(
             Modifier
                 .verticalScroll(rememberScrollState())

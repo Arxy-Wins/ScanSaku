@@ -39,7 +39,10 @@ fun ImportSheet(
     onStorage: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true),
+    ) {
         Column(Modifier.padding(start = 20.dp, end = 20.dp, bottom = 16.dp)) {
             fun choose(action: () -> Unit) {
                 onDismiss()
