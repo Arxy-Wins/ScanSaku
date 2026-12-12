@@ -131,6 +131,8 @@ fun ConvertScreen(
             }
         },
     ) {
+        // Until the model points at this tool it still holds the last tool's files and results; show nothing yet.
+        if (!model.isFor(tool)) return@PanelScreen
         when (model.phase) {
             ConvertPhase.PICK -> when (tool) {
                 Tool.SPLIT_PDF -> SplitStep(model)

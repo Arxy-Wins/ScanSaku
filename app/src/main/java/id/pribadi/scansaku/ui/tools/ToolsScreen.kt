@@ -55,11 +55,12 @@ fun ToolsScreen(onTab: (MainTab) -> Unit, available: Set<Tool> = emptySet(), onO
     val context = LocalContext.current
     var query by rememberSaveable { mutableStateOf("") }
     val settings = remember { Settings(context) }
-    var recent by remember { mutableStateOf(recentFrom(settings.recentTools).filter { it in available }) }
+    val recent = remember { recentFrom(settings.recentTools).filter { it in available } }
     // The tool opened now goes to the top of the list for next time.
     val open: (Tool) -> Unit = { tool ->
+        // Saved now, shown next time this screen is built. Changing the list here would shift the tiles
+        // while the tool's screen is still sliding in over them.
         settings.recentTools = pushRecent(recentFrom(settings.recentTools), tool).joinToString(",") { it.name }
-        recent = pushRecent(recent, tool)
         onOpen(tool)
     }
     // Four tiles in a row on a tablet, two on a phone.

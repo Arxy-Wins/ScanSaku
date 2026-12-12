@@ -838,3 +838,10 @@ izin baru; hanya urutan, teks, dan satu tombol.
 
 - `ui.md` (Layar teks): tiga tombol (Salin, Pilih semua, Bagikan) tampil dalam satu bilah mengambang, tengah di atas pilihan; kalau tidak muat di atas, di bawah pilihan. Latar gelap bersudut bulat dengan bayangan, tinggi tombol 48 dp. Satu baris di bawah halaman tetap ada dan ukurannya tidak berubah (petunjuk, "Teks disalin", "Membaca teks…").
 - Teks baru: "Pilihan teks" / "Text selection" (label aksesibilitas bilah).
+
+## 2026-12-13: tab Alat tidak bergeser saat alat dibuka; layar alat tidak menampilkan sisa alat sebelumnya
+
+**Alasan**: pemilik melihat tile di belakang bergerak saat mengetuk alat. Penyebab: daftar "Terakhir dipakai" langsung berubah saat alat diketuk, jadi tile bergeser selagi layar alat masuk dari samping.
+
+- "Terakhir dipakai" tetap disimpan saat alat dibuka, tetapi tampil baru saat tab Alat dibuka lagi (bukan saat layar alat sedang masuk). Perilaku yang terlihat pemilik tidak berubah selain tile tidak lagi bergeser.
+- Layar alat tidak menggambar isi sebelum model menunjuk alat itu, supaya file atau hasil alat sebelumnya tidak sempat berkedip.

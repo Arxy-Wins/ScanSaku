@@ -239,6 +239,9 @@ class ConvertViewModel(application: Application) : AndroidViewModel(application)
     /** Stored results of the last run, for sharing and saving. */
     private var results: List<FileItem> = emptyList()
 
+    /** Whether the model has been pointed at [tool], so the screen does not show what an earlier tool left behind. */
+    fun isFor(tool: Tool) = currentTool == tool
+
     val conversion get() = currentTool?.let { Converters.byTool[it] }
 
     /** Opens [tool]; coming back to the same tool during a run or on its result keeps that state. */
