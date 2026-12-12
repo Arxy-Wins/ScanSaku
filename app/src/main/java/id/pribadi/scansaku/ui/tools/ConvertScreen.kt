@@ -65,7 +65,7 @@ fun ConvertScreen(tool: Tool, model: ConvertViewModel, onBack: () -> Unit) {
         },
     ) {
         when (model.phase) {
-            ConvertPhase.PICK -> PickStep(model, conversion.outputExtension.uppercase())
+            ConvertPhase.PICK -> PickStep(model, conversion)
             ConvertPhase.RUNNING -> RunningStep(model)
             ConvertPhase.DONE -> DoneStep(model, onBack)
         }
@@ -73,13 +73,15 @@ fun ConvertScreen(tool: Tool, model: ConvertViewModel, onBack: () -> Unit) {
 }
 
 @Composable
-private fun PickStep(model: ConvertViewModel, target: String) {
+private fun PickStep(model: ConvertViewModel, conversion: id.pribadi.scansaku.convert.Conversion) {
+    val target = model.chosenFormat.uppercase()
+    val merged = conversion.merge != null
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { model.add(it) }
     val context = LocalContext.current
     var name by rememberSaveable { mutableStateOf("") }
     val rows = model.rows
     val single = rows.singleOrNull()
-    LaunchedEffect(single?.id) { if (single != null) name = single.name.substringBeforeLast('.', single.name) }
+    LaunchedEffect(rows.firstOrNull()?.id) { if (merged && rows.isNotEmpty()) name = rows.first().name.substringBeforeLast('.', rows.first().name) else if (single != null) name = single.name.substringBeforeLast('.', single.name) }
     Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (rows.isEmpty()) {
             Spacer(Modifier.weight(1f))
@@ -95,6 +97,12 @@ private fun PickStep(model: ConvertViewModel, target: String) {
                             Text(row.name, fontWeight = FontWeight.Bold)
                             Text(Formatter.formatShortFileSize(context, row.size), style = MaterialTheme.typography.bodySmall)
                         }
+                        if (merged && rows.size > 1) {
+                            val up = stringResource(R.string.convert_move_up, row.name)
+                            val down = stringResource(R.string.convert_move_down, row.name)
+                            IconButton({ model.move(row.id, -1) }, Modifier.size(48.dp).semantics { contentDescription = up }) { Text("▲") }
+                            IconButton({ model.move(row.id, 1) }, Modifier.size(48.dp).semantics { contentDescription = down }) { Text("▼") }
+                        }
                         IconButton({ model.remove(row.id) }, Modifier.size(48.dp).semantics { contentDescription = remove }) {
                             Text("✕")
                         }
@@ -106,14 +114,25 @@ private fun PickStep(model: ConvertViewModel, target: String) {
                 stringResource(R.string.convert_summary, rows.size, Formatter.formatShortFileSize(context, model.totalBytes)),
                 style = MaterialTheme.typography.bodySmall,
             )
-            if (single != null) {
+            if (conversion.formats.size > 1) {
+                Text(stringResource(R.string.convert_to), fontWeight = FontWeight.Bold)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    conversion.formats.forEach { f ->
+                        val chosen = f == model.chosenFormat
+                        val modifier = Modifier.weight(1f)
+                        if (chosen) PrimaryButton(f.uppercase(), { model.format = f }, modifier)
+                        else SecondaryButton(f.uppercase(), { model.format = f }, modifier)
+                    }
+                }
+            }
+            if (single != null || merged) {
                 OutlinedTextField(name, { name = it }, label = { Text(stringResource(R.string.convert_result_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
             } else {
                 Text(stringResource(R.string.convert_names_original), style = MaterialTheme.typography.bodySmall)
             }
-            val label = if (single != null) stringResource(R.string.convert_start_one, target)
+            val label = if (single != null || merged) stringResource(R.string.convert_start_one, target)
             else stringResource(R.string.convert_start_many, rows.size, target)
-            PrimaryButton(label, { model.start(name) }, Modifier.fillMaxWidth(), enabled = single == null || name.isNotBlank())
+            PrimaryButton(label, { model.start(name) }, Modifier.fillMaxWidth(), enabled = !(single != null || merged) || name.isNotBlank())
         }
         model.notice?.let { (res, args) -> Text(stringResource(res, *args.toTypedArray()), color = MaterialTheme.colorScheme.error) }
     }

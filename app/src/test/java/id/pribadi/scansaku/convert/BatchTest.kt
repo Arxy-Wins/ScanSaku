@@ -106,4 +106,18 @@ class BatchTest {
         runBatch((1..3).map { file(it) }, onProgress = { seen.add(Triple(it.finished, it.total, it.current.id)) }) { listOf("x") }
         assertEquals(listOf(Triple(0, 3, "id1"), Triple(1, 3, "id2"), Triple(2, 3, "id3")), seen)
     }
+
+    @Test
+    fun `rows can be moved up and down but not out of the list`() {
+        val list = BatchList()
+        list.add((1..3).map { file(it) })
+        list.move("id3", -1)
+        assertEquals(listOf("id1", "id3", "id2"), list.items.map { it.id })
+        list.move("id1", -1)
+        list.move("id2", 1)
+        list.move("nope", 1)
+        assertEquals(listOf("id1", "id3", "id2"), list.items.map { it.id })
+        list.move("id1", 1)
+        assertEquals(listOf("id3", "id1", "id2"), list.items.map { it.id })
+    }
 }

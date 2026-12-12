@@ -294,4 +294,7 @@
     <string name="fail_other">Could not convert</string>
     <string name="convert_no_save">Could not save the results.</string>
     <string name="convert_saved_download">%1$d files saved in Downloads.</string>
+    <string name="convert_to">Convert to</string>
+    <string name="convert_move_up">Move %1$s up</string>
+    <string name="convert_move_down">Move %1$s down</string>
 </resources>

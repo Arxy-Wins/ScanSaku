@@ -314,4 +314,7 @@
     <string name="fail_other">Gagal diubah</string>
     <string name="convert_no_save">Tidak bisa menyimpan hasilnya.</string>
     <string name="convert_saved_download">%1$d file tersimpan di Download.</string>
+    <string name="convert_to">Ubah ke</string>
+    <string name="convert_move_up">Geser %1$s ke atas</string>
+    <string name="convert_move_down">Geser %1$s ke bawah</string>
 </resources>

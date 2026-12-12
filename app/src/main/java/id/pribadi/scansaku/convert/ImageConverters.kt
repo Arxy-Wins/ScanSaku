@@ -1,0 +1,110 @@
+package id.pribadi.scansaku.convert
+
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.ImageDecoder
+import android.graphics.pdf.PdfRenderer
+import android.os.ParcelFileDescriptor
+import id.pribadi.scansaku.export.ImageExporter
+import id.pribadi.scansaku.export.PdfWriter
+import java.io.File
+import java.io.IOException
+
+/** Longest side of any bitmap these tools make; keeps memory in check on big photos and pages. */
+private const val MAX_SIDE = 4000
+
+private const val JPEG_QUALITY = 90
+
+/** Foto ke PDF (FR-047): every photo becomes one page, in list order, nothing cropped. */
+object PhotoPdf {
+    val ACCEPTS = setOf("jpg", "jpeg", "png", "heic", "heif", "webp")
+
+    /** Photos are decoded with their orientation applied; re-encoding drops EXIF and location. */
+    val merge = MergeConverter { inputs, stem, outDir ->
+        val out = File(outDir, "photos.pdf")
+        out.outputStream().buffered().use { stream ->
+            val writer = PdfWriter(stream)
+            for (input in inputs) {
+                val bitmap = decode(input)
+                try {
+                    val bytes = java.io.ByteArrayOutputStream().also {
+                        bitmap.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, it)
+                    }.toByteArray()
+                    writer.addPage(bytes, bitmap.width, bitmap.height)
+                } finally {
+                    bitmap.recycle()
+                }
+            }
+            writer.finish()
+        }
+        ConvertedFile(stem, "pdf", out)
+    }
+
+    /** One photo as a PDF of its own is the same as merging a list of one. */
+    val single = FileConverter { input, stem, outDir -> listOf(merge.convert(listOf(input), stem, outDir)) }
+
+    /** Transparent parts of a PNG become white, because the page is JPEG inside. */
+    internal fun decode(file: File): Bitmap {
+        try {
+            val source = ImageDecoder.createSource(file)
+            val decoded = ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
+                decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+                val longest = maxOf(info.size.width, info.size.height)
+                if (longest > MAX_SIDE) {
+                    val scale = MAX_SIDE.toFloat() / longest
+                    decoder.setTargetSize((info.size.width * scale).toInt().coerceAtLeast(1), (info.size.height * scale).toInt().coerceAtLeast(1))
+                }
+            }
+            val flat = Bitmap.createBitmap(decoded.width, decoded.height, Bitmap.Config.ARGB_8888)
+            Canvas(flat).apply { drawColor(Color.WHITE); drawBitmap(decoded, 0f, 0f, null) }
+            decoded.recycle()
+            return flat
+        } catch (e: ImageDecoder.DecodeException) {
+            throw BatchFailure(FailReason.UNREADABLE, e.message)
+        }
+    }
+}
+
+/** PDF ke Gambar (FR-048): one numbered JPG or PNG per page. */
+object PdfImages {
+    fun converter(format: String) = FileConverter { input, stem, outDir ->
+        val descriptor = try {
+            ParcelFileDescriptor.open(input, ParcelFileDescriptor.MODE_READ_ONLY)
+        } catch (e: IOException) {
+            throw BatchFailure(FailReason.UNREADABLE)
+        }
+        descriptor.use {
+            val renderer = try {
+                PdfRenderer(it)
+            } catch (e: SecurityException) {
+                throw BatchFailure(FailReason.PASSWORD)
+            }
+            renderer.use { pdf ->
+                val count = pdf.pageCount
+                if (count == 0) throw BatchFailure(FailReason.DAMAGED)
+                val names = ImageExporter.fileNames(stem, count, format)
+                (0 until count).map { index ->
+                    pdf.openPage(index).use { page ->
+                        val scale = minOf(PAGE_SCALE, MAX_SIDE.toFloat() / maxOf(page.width, page.height))
+                        val bitmap = Bitmap.createBitmap(
+                            (page.width * scale).toInt().coerceAtLeast(1), (page.height * scale).toInt().coerceAtLeast(1), Bitmap.Config.ARGB_8888,
+                        )
+                        bitmap.eraseColor(Color.WHITE)
+                        page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                        val file = File(outDir, "page-$index.$format")
+                        file.outputStream().buffered().use { out ->
+                            if (format == "png") bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
+                            else bitmap.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, out)
+                        }
+                        bitmap.recycle()
+                        ConvertedFile(names[index].removeSuffix(".$format"), format, file)
+                    }
+                }
+            }
+        }
+    }
+
+    /** About 200 dpi: a PDF page is 72 points per inch. */
+    private const val PAGE_SCALE = 200f / 72f
+}

@@ -72,6 +72,7 @@ class ConvertViewModel(application: Application) : AndroidViewModel(application)
         summary = null
         results = emptyList()
         notice = null
+        format = ""
     }
 
     fun add(picked: List<Uri>) {
@@ -99,6 +100,16 @@ class ConvertViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
+    fun move(id: String, delta: Int) {
+        list.move(id, delta)
+        rows = list.items
+    }
+
+    /** The result format chosen when the tool offers more than one (PDF ke Gambar: JPG or PNG). */
+    var format by mutableStateOf("")
+
+    val chosenFormat get() = format.takeIf { it in (conversion?.formats ?: emptyList()) } ?: conversion?.outputExtension.orEmpty()
+
     fun remove(id: String) {
         list.remove(id)
         uris.remove(id)
@@ -107,37 +118,48 @@ class ConvertViewModel(application: Application) : AndroidViewModel(application)
 
     val totalBytes get() = list.totalBytes
 
-    /** [resultName] is used only when there is one file; otherwise every result keeps its input's name. */
+    /** [resultName] is used for one file, and always for a merged result; otherwise every result keeps its input's name. */
     fun start(resultName: String) {
         val conversion = conversion ?: return
         if (phase == ConvertPhase.RUNNING || !list.canStart) return
-        val inputs = list.items
+        val merge = conversion.merge
+        val all = list.items
+        // A merged result is one job for the whole list.
+        val inputs = if (merge != null) listOf(BatchInput("merged", resultName.trim(), list.totalBytes)) else all
         val single = inputs.size == 1
+        val format = chosenFormat
         phase = ConvertPhase.RUNNING
         job = viewModelScope.launch {
             val app = getApplication<Application>()
-            val namer = ResultNamer(conversion.outputExtension, items.list().map { it.fileName })
+            val namer = ResultNamer(format, items.list().map { it.fileName })
             val stored = mutableListOf<FileItem>()
             val outcome = runBatch(inputs, onProgress = { progress = it }) { input ->
                 withContext(Dispatchers.IO) {
                     val work = File(app.cacheDir, "convert").apply { mkdirs() }
-                    val source = File(work, "in-${System.nanoTime()}.${input.name.substringAfterLast('.', "tmp")}")
+                    val sources = mutableListOf<File>()
                     val outDir = File(work, "out-${System.nanoTime()}").apply { mkdirs() }
                     try {
-                        if (input.size > MAX_INPUT_BYTES) throw BatchFailure(FailReason.TOO_BIG)
-                        val uri = uris[input.id] ?: throw IOException("Gone")
-                        app.contentResolver.openInputStream(uri)?.use { s -> source.outputStream().use { s.copyTo(it) } }
-                            ?: throw IOException("Cannot open")
-                        val stem = if (single && resultName.isNotBlank()) resultName.trim() else input.name.substringBeforeLast('.', input.name)
-                        conversion.converter.convert(source, stem, outDir).map { converted ->
-                            val full = namer.next(converted.name + "." + converted.extension)
-                            val name = full.removeSuffix("." + converted.extension)
-                            val item = items.create(name, converted.extension, null) { converted.file.copyTo(it, overwrite = true) }
+                        val picked = if (merge != null) all else listOf(input)
+                        for (file in picked) {
+                            if (file.size > MAX_INPUT_BYTES) throw BatchFailure(FailReason.TOO_BIG)
+                            val source = File(work, "in-${System.nanoTime()}.${file.name.substringAfterLast('.', "tmp")}")
+                            sources += source
+                            val uri = uris[file.id] ?: throw IOException("Gone")
+                            app.contentResolver.openInputStream(uri)?.use { s -> source.outputStream().use { s.copyTo(it) } }
+                                ?: throw IOException("Cannot open")
+                        }
+                        val stem = if ((single || merge != null) && resultName.isNotBlank()) resultName.trim() else input.name.substringBeforeLast('.', input.name)
+                        val converted = if (merge != null) listOf(merge.convert(sources, stem, outDir))
+                        else conversion.make(format).convert(sources.single(), stem, outDir)
+                        converted.map { done ->
+                            val full = namer.next(done.name + "." + done.extension)
+                            val name = full.removeSuffix("." + done.extension)
+                            val item = items.create(name, done.extension, null) { done.file.copyTo(it, overwrite = true) }
                             stored += item
                             item.fileName
                         }
                     } finally {
-                        source.delete()
+                        sources.forEach { it.delete() }
                         outDir.deleteRecursively()
                     }
                 }
@@ -157,7 +179,9 @@ class ConvertViewModel(application: Application) : AndroidViewModel(application)
         ExportFile(item.fileName) { out -> items.content(item.id).inputStream().use { it.copyTo(out) } }
     }
 
-    fun mimeType(): String = when (conversion?.outputExtension) {
+    fun mimeType(): String = when (chosenFormat) {
+        "jpg" -> "image/jpeg"
+        "png" -> "image/png"
         "csv" -> "text/csv"
         "xlsx" -> "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
         "docx" -> "application/vnd.openxmlformats-officedocument.wordprocessingml.document"

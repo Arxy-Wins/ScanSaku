@@ -14,12 +14,27 @@ fun interface FileConverter {
     fun convert(input: File, stem: String, outDir: File): List<ConvertedFile>
 }
 
-/** What a tool accepts and produces, for the shared flow. */
+/** Many input files that become one result (Foto ke PDF); [inputs] are in the order the user chose. */
+fun interface MergeConverter {
+    fun convert(inputs: List<File>, stem: String, outDir: File): ConvertedFile
+}
+
+/**
+ * What a tool accepts and produces, for the shared flow. [formats] are the result formats the user can choose
+ * between (one entry: no choice); [make] gives the converter for the chosen one. A [merge] tool turns the whole list
+ * into one file and lets the user reorder the list.
+ */
 class Conversion(
     val accepts: Set<String>,
-    val outputExtension: String,
-    val converter: FileConverter,
-)
+    val formats: List<String>,
+    val make: (format: String) -> FileConverter,
+    val merge: MergeConverter? = null,
+) {
+    constructor(accepts: Set<String>, format: String, converter: FileConverter) :
+        this(accepts, listOf(format), { converter })
+
+    val outputExtension: String get() = formats.first()
+}
 
 /** Converters that run entirely in the app code: tables and Word/Markdown. */
 object Converters {
@@ -60,6 +75,12 @@ object Converters {
         id.pribadi.scansaku.ui.tools.Tool.CSV_TO_EXCEL to Conversion(setOf("csv"), "xlsx", csvToExcel),
         id.pribadi.scansaku.ui.tools.Tool.WORD_TO_MD to Conversion(setOf("docx"), "md", wordToMarkdown),
         id.pribadi.scansaku.ui.tools.Tool.MD_TO_WORD to Conversion(setOf("md", "txt"), "docx", markdownToWord),
+        id.pribadi.scansaku.ui.tools.Tool.PHOTO_TO_PDF to Conversion(
+            PhotoPdf.ACCEPTS, listOf("pdf"), { PhotoPdf.single }, PhotoPdf.merge,
+        ),
+        id.pribadi.scansaku.ui.tools.Tool.PDF_TO_IMAGES to Conversion(
+            setOf("pdf"), listOf("jpg", "png"), { PdfImages.converter(it) },
+        ),
     )
 
     /** Excel sheet names: at most 31 characters, none of `\ / ? * [ ] :`. */

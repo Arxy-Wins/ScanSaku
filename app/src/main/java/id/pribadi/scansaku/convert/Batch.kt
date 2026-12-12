@@ -28,6 +28,14 @@ class BatchList(private val limit: Int = MAX_FILES) {
         return refused
     }
 
+    /** Moves a row one place up ([delta] -1) or down (+1); the list is the page order of a merged result. */
+    fun move(id: String, delta: Int) {
+        val from = rows.indexOfFirst { it.id == id }
+        val to = from + delta
+        if (from < 0 || to !in rows.indices) return
+        rows.add(to, rows.removeAt(from))
+    }
+
     fun remove(id: String) {
         rows.removeAll { it.id == id }
     }
