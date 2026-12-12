@@ -45,6 +45,10 @@ import id.pribadi.scansaku.ui.edit.EditScreen
 import id.pribadi.scansaku.ui.home.HomeScreen
 import id.pribadi.scansaku.ui.home.HomeViewModel
 import id.pribadi.scansaku.ui.settings.SettingsScreen
+import id.pribadi.scansaku.convert.Converters
+import id.pribadi.scansaku.ui.tools.ConvertScreen
+import id.pribadi.scansaku.ui.tools.ConvertViewModel
+import id.pribadi.scansaku.ui.tools.Tool
 import id.pribadi.scansaku.ui.tools.ToolsScreen
 
 private fun AnimatedContentTransitionScope<NavBackStackEntry>.betweenTabs() =
@@ -55,6 +59,7 @@ object Routes {
     const val HOME = "home"
     const val FILES = "files"
     const val TOOLS = "tools"
+    const val CONVERT = "convert/{tool}"
     const val SETTINGS = "settings"
     const val CAMERA = "camera"
     const val CORNERS = "corners"
@@ -87,6 +92,7 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
     // Created outside NavHost so all screens share them.
     val scan: ScanViewModel = viewModel()
     val library: HomeViewModel = viewModel()
+    val convertModel: ConvertViewModel = viewModel()
     val imports: ImportViewModel = viewModel()
 
     fun openCamera() = navController.navigate(Routes.CAMERA) { popUpTo(Routes.HOME) }
@@ -255,7 +261,17 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
                 }
             }
         }
-        composable(Routes.TOOLS) { ToolsScreen(::openTab) }
+        composable(Routes.TOOLS) {
+            ToolsScreen(
+                ::openTab,
+                available = Converters.byTool.keys,
+                onOpen = { navController.navigate("convert/${it.name}") },
+            )
+        }
+        composable(Routes.CONVERT) { entry ->
+            val tool = Tool.entries.find { it.name == entry.arguments?.getString("tool") }
+            if (tool != null) ConvertScreen(tool, convertModel) { navController.popBackStack() }
+        }
         composable(Routes.SETTINGS) { SettingsScreen(::openTab) }
         composable(Routes.MERGE) { entry ->
             MergeScreen(
