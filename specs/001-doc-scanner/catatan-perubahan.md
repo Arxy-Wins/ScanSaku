@@ -845,3 +845,11 @@ izin baru; hanya urutan, teks, dan satu tombol.
 
 - "Terakhir dipakai" tetap disimpan saat alat dibuka, tetapi tampil baru saat tab Alat dibuka lagi (bukan saat layar alat sedang masuk). Perilaku yang terlihat pemilik tidak berubah selain tile tidak lagi bergeser.
 - Layar alat tidak menggambar isi sebelum model menunjuk alat itu, supaya file atau hasil alat sebelumnya tidak sempat berkedip.
+
+## 2026-12-13: Beranda juga menampilkan folder dan file hasil alat (permintaan pemilik, belum dikerjakan)
+
+**Alasan**: pemilik ingin orang tidak perlu membuka tab File untuk melihat yang terbaru.
+
+- Beranda ("Terbaru") menampilkan dokumen scan dan file hasil alat bersama, yang terbaru dulu, memakai daftar campuran yang sama dengan tab File (`libraryEntries`), ditambah folder.
+- Belum diputuskan (tanya pemilik sebelum membuat): berapa baris "Terbaru" yang tampil, apakah folder tampil sebagai baris tersendiri di atas daftar, dan apakah pencarian Beranda ikut mencari file hasil alat.
+- Dikerjakan setelah audit keamanan (`/security-audit`) selesai membaca kode, supaya basis audit tidak berubah di tengah jalan. Perlu papan desain `Dokumen` diperbarui lebih dulu.
